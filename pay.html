@@ -23,8 +23,11 @@ h1{margin:0 0 6px;font-size:26px;color:#0478b6}.sub{margin:0 0 22px;color:#5b6b7
 <a class="btn" id="phonepe" href="#" style="background:#5f259f">PhonePe</a>
 <a class="btn" id="paytm" href="#" style="background:#00b9f1">Paytm</a>
 <a class="btn" id="pay" href="#">Other UPI App</a>
-<p class="note">Tap the button to open Google Pay / PhonePe / Paytm.<br>Payment cheythathinu shesham screenshot WhatsApp-il ayakkuka.</p>
+<div style="margin:22px 0 6px;font-weight:700;color:#0478b6">OR Scan QR Code</div>
+<div id="qr" style="display:flex;justify-content:center;margin:10px 0"></div>
+<p class="note">App button tap cheyyuka, allenkil QR scan cheyyuka — randilum same amount aanu.<br>Payment cheythathinu shesham screenshot WhatsApp-il ayakkuka.</p>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 var p=new URLSearchParams(location.search);
 var amount=p.get('amount')||'1';
@@ -35,6 +38,7 @@ document.getElementById('pay').href='upi://pay?'+q;
 document.getElementById('gpay').href='gpay://upi/pay?'+q;
 document.getElementById('phonepe').href='phonepe://pay?'+q;
 document.getElementById('paytm').href='paytmmp://pay?'+q;
+new QRCode(document.getElementById('qr'),{text:'upi://pay?'+q,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
 </script>
 </body>
 </html>
