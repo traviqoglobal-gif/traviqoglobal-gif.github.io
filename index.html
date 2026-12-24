@@ -83,6 +83,9 @@ footer img{width:150px;margin-bottom:8px}
 .service-head h2{margin-top:8px}
 .service-head p{color:var(--muted);max-width:520px;margin:6px auto 0}
 .hidden{display:none!important}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{border:1.5px solid var(--line);background:#fbfdfe;color:var(--dark);border-radius:12px;padding:14px 10px;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;text-align:center}
+.choice.active{border-color:var(--blue);background:#e8f4fb;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 input[type=date]{min-width:0;max-width:100%}
 @media(max-width:560px){.route{grid-template-columns:1fr}.swap{width:54px;height:42px;margin:2px auto;transform:rotate(90deg)}.header-name{font-size:.9rem}.header-tag{font-size:.68rem;white-space:nowrap}.header-in img.logo{height:34px}.header-in{gap:8px;padding:8px 10px}.lang button{padding:6px 10px;font-size:.82rem}.grid{grid-template-columns:1fr 1fr}}
 </style>
@@ -135,8 +138,10 @@ input[type=date]{min-width:0;max-width:100%}
       <label for="fPhone" data-i18n="phone">Phone / WhatsApp Number</label>
       <input id="fPhone" name="phone" type="tel" autocomplete="tel" required data-i18n-ph="phonePh" placeholder="+91 / +971 ...">
 
-      <label for="fService" data-i18n="service">Service</label>
-      <select id="fService" name="service" required></select>
+      <div class="hidden">
+        <label for="fService" data-i18n="service">Service</label>
+        <select id="fService" name="service" required></select>
+      </div>
 
       <div class="route" id="routeWrap">
         <div>
@@ -159,6 +164,10 @@ input[type=date]{min-width:0;max-width:100%}
 
       <label for="fExtra" id="extraLabel">Passengers</label>
       <input id="fExtra" name="details" type="text" placeholder="e.g. 2 adults, 1 child">
+      <div class="choice-row hidden" id="choiceRow">
+        <button type="button" class="choice" id="choiceA"></button>
+        <button type="button" class="choice" id="choiceB"></button>
+      </div>
 
       <label for="fDate" id="dateLabel" data-i18n="travelDate">Travel Date</label>
       <input id="fDate" name="travelDate" type="date">
@@ -288,11 +297,11 @@ waHello:"ഹലോ ട്രാവിഖോ ഗ്ലോബൽ, എനിക്�
 var SERVICE_PAGES=[
 {descEn:"Fill in your travel details and we will get back to you with the best flight options.",descMl:"നിങ്ങളുടെ യാത്രാ വിവരങ്ങൾ പൂരിപ്പിക്കൂ, മികച്ച ഫ്ലൈറ്റ് ഓപ്ഷനുകളുമായി ഞങ്ങൾ ബന്ധപ്പെടും.",route:true,extraEn:"Passengers",extraMl:"യാത്രക്കാർ",extraPhEn:"e.g. 2 adults, 1 child",extraPhMl:"ഉദാ: 2 മുതിർന്നവർ, 1 കുട്ടി",dateEn:"Travel Date",dateMl:"യാത്രാ തീയതി",ret:true,retEn:"Return Date (if any)",retMl:"മടക്ക തീയതി (ഉണ്ടെങ്കിൽ)"},
 {descEn:"Tell us which country and visa you need, and we will guide you with the next steps.",descMl:"ഏത് രാജ്യത്തേക്കുള്ള ഏത് വിസയാണ് വേണ്ടതെന്ന് പറയൂ, അടുത്ത നടപടികൾ ഞങ്ങൾ പറഞ്ഞുതരാം.",route:false,extraEn:"Country & Visa Type",extraMl:"രാജ്യവും വിസ തരവും",extraPhEn:"e.g. UAE visit visa",extraPhMl:"ഉദാ: യുഎഇ വിസിറ്റ് വിസ",dateEn:"Preferred Travel Date",dateMl:"യാത്ര ചെയ്യാൻ ആഗ്രഹിക്കുന്ന തീയതി",ret:false},
-{descEn:"New passport or renewal — share your details and we will help you with the process.",descMl:"പുതിയ പാസ്പോർട്ടോ പുതുക്കലോ — വിവരങ്ങൾ നൽകൂ, നടപടികളിൽ ഞങ്ങൾ സഹായിക്കാം.",route:false,extraEn:"New Passport or Renewal?",extraMl:"പുതിയ പാസ്പോർട്ടോ പുതുക്കലോ?",extraPhEn:"e.g. Renewal",extraPhMl:"ഉദാ: പുതുക്കൽ",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false},
+{descEn:"New passport or renewal — share your details and we will help you with the process.",descMl:"പുതിയ പാസ്പോർട്ടോ പുതുക്കലോ — വിവരങ്ങൾ നൽകൂ, നടപടികളിൽ ഞങ്ങൾ സഹായിക്കാം.",route:false,extraEn:"New Passport or Renewal?",extraMl:"പുതിയ പാസ്പോർട്ടോ പുതുക്കലോ?",extraPhEn:"e.g. Renewal",extraPhMl:"ഉദാ: പുതുക്കൽ",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false,choices:[["New Passport","പുതിയ പാസ്പോർട്ട്"],["Passport Renewal","പാസ്പോർട്ട് പുതുക്കൽ"]]},
 {descEn:"Tell us where you want to stay and your dates, and we will find suitable hotels.",descMl:"എവിടെ താമസിക്കണം, ഏത് തീയതികളിൽ എന്ന് പറയൂ, അനുയോജ്യമായ ഹോട്ടലുകൾ കണ്ടെത്താം.",route:false,extraEn:"Destination & Guests",extraMl:"സ്ഥലവും അതിഥികളും",extraPhEn:"e.g. Dubai, 2 guests",extraPhMl:"ഉദാ: ദുബായ്, 2 പേർ",dateEn:"Check-in Date",dateMl:"ചെക്ക്-ഇൻ തീയതി",ret:true,retEn:"Check-out Date",retMl:"ചെക്ക്-ഔട്ട് തീയതി"},
 {descEn:"Share your route and travel date, and we will help with train booking.",descMl:"റൂട്ടും യാത്രാ തീയതിയും നൽകൂ, ട്രെയിൻ ബുക്കിംഗിൽ സഹായിക്കാം.",route:true,extraEn:"Passengers",extraMl:"യാത്രക്കാർ",extraPhEn:"e.g. 2 adults",extraPhMl:"ഉദാ: 2 മുതിർന്നവർ",dateEn:"Travel Date",dateMl:"യാത്രാ തീയതി",ret:true,retEn:"Return Date (if any)",retMl:"മടക്ക തീയതി (ഉണ്ടെങ്കിൽ)"},
 {descEn:"Share your route and travel date, and we will help with bus booking.",descMl:"റൂട്ടും യാത്രാ തീയതിയും നൽകൂ, ബസ് ബുക്കിംഗിൽ സഹായിക്കാം.",route:true,extraEn:"Passengers",extraMl:"യാത്രക്കാർ",extraPhEn:"e.g. 2 adults",extraPhMl:"ഉദാ: 2 മുതിർന്നവർ",dateEn:"Travel Date",dateMl:"യാത്രാ തീയതി",ret:true,retEn:"Return Date (if any)",retMl:"മടക്ക തീയതി (ഉണ്ടെങ്കിൽ)"},
-{descEn:"New PAN card or correction — share your details and we will guide you.",descMl:"പുതിയ പാൻ കാർഡോ തിരുത്തലോ — വിവരങ്ങൾ നൽകൂ, ഞങ്ങൾ വഴികാട്ടാം.",route:false,extraEn:"New PAN Card or Correction?",extraMl:"പുതിയ പാൻ കാർഡോ തിരുത്തലോ?",extraPhEn:"e.g. New PAN card",extraPhMl:"ഉദാ: പുതിയ പാൻ കാർഡ്",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false},
+{descEn:"New PAN card or correction — share your details and we will guide you.",descMl:"പുതിയ പാൻ കാർഡോ തിരുത്തലോ — വിവരങ്ങൾ നൽകൂ, ഞങ്ങൾ വഴികാട്ടാം.",route:false,extraEn:"New PAN Card or Correction?",extraMl:"പുതിയ പാൻ കാർഡോ തിരുത്തലോ?",extraPhEn:"e.g. New PAN card",extraPhMl:"ഉദാ: പുതിയ പാൻ കാർഡ്",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false,choices:[["New PAN Card","പുതിയ പാൻ കാർഡ്"],["PAN Correction","പാൻ തിരുത്തൽ"]]},
 {descEn:"Tell us which document help you need, and we will get back to you.",descMl:"ഏത് രേഖാ സഹായമാണ് വേണ്ടതെന്ന് പറയൂ, ഞങ്ങൾ ബന്ധപ്പെടും.",route:false,extraEn:"Document Type",extraMl:"രേഖയുടെ തരം",extraPhEn:"e.g. Attestation",extraPhMl:"ഉദാ: അറ്റസ്റ്റേഷൻ",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false}
 ];
 var currentService=0;
@@ -330,11 +339,24 @@ function applyServicePage(){
   $("routeHint").classList.toggle("hidden",!cfg.route);
   $("extraLabel").textContent=ml?cfg.extraMl:cfg.extraEn;
   $("fExtra").placeholder=ml?cfg.extraPhMl:cfg.extraPhEn;
+  var hasChoices=!!cfg.choices;
+  $("fExtra").classList.toggle("hidden",hasChoices);
+  $("choiceRow").classList.toggle("hidden",!hasChoices);
+  if(hasChoices){
+    $("choiceA").textContent=ml?cfg.choices[0][1]:cfg.choices[0][0];
+    $("choiceB").textContent=ml?cfg.choices[1][1]:cfg.choices[1][0];
+    $("choiceA").dataset.value=cfg.choices[0][0];
+    $("choiceB").dataset.value=cfg.choices[1][0];
+    [$("choiceA"),$("choiceB")].forEach(function(b){
+      b.classList.toggle("active",$("fExtra").value===b.dataset.value);
+    });
+  }
   $("dateLabel").textContent=ml?cfg.dateMl:cfg.dateEn;
   $("returnWrap").classList.toggle("hidden",!cfg.ret);
   if(cfg.ret)$("returnLabel").textContent=ml?cfg.retMl:cfg.retEn;
 }
 function openService(i){
+  if(i!==currentService)$("fExtra").value="";
   currentService=i;applyServicePage();updateWhatsApp();
   $("homeHero").classList.add("hidden");$("services").classList.add("hidden");
   $("contact").classList.add("hidden");$("siteFooter").classList.add("hidden");
@@ -349,6 +371,13 @@ function closeService(){
   window.scrollTo(0,0);
   try{history.pushState({},"","#services");}catch(e){}
 }
+[$("choiceA"),$("choiceB")].forEach(function(b){
+  b.addEventListener("click",function(){
+    $("fExtra").value=b.dataset.value;
+    [$("choiceA"),$("choiceB")].forEach(function(x){x.classList.toggle("active",x===b);});
+    updateWhatsApp();
+  });
+});
 $("backBtn").addEventListener("click",closeService);
 window.addEventListener("popstate",function(){if(!$("enquiry").classList.contains("hidden"))closeService();});
 document.querySelectorAll('a[href="#enquiry"]').forEach(function(a){
