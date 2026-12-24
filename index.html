@@ -74,7 +74,17 @@ footer{margin-top:54px;text-align:center;color:var(--muted);font-size:.9rem;padd
 footer img{width:150px;margin-bottom:8px}
 .wa-float{position:fixed;right:16px;bottom:16px;z-index:60;width:60px;height:60px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.25)}
 .wa-float svg{width:32px;height:32px;fill:#fff}
-@media(max-width:560px){.route{grid-template-columns:1fr}.swap{width:100%;height:42px;transform:rotate(90deg)}.header-name{font-size:.95rem}.header-in img.logo{height:38px}}
+.card{cursor:pointer;font-family:inherit;width:100%;transition:transform .15s,border-color .15s}
+.card:hover,.card:active{transform:translateY(-2px);border-color:var(--blue)}
+.card .tap{display:block;margin-top:8px;font-size:.82rem;font-weight:700;color:var(--blue)}
+.back-btn{display:inline-block;margin:22px 0 6px;background:#fff;border:1.5px solid var(--blue);color:var(--blue);font-weight:700;font-family:inherit;border-radius:999px;padding:9px 18px;cursor:pointer}
+.service-head{text-align:center;margin:10px 0 20px}
+.service-head .big-icon{font-size:3rem;line-height:1}
+.service-head h2{margin-top:8px}
+.service-head p{color:var(--muted);max-width:520px;margin:6px auto 0}
+.hidden{display:none!important}
+input[type=date]{min-width:0;max-width:100%}
+@media(max-width:560px){.route{grid-template-columns:1fr}.swap{width:54px;height:42px;margin:2px auto;transform:rotate(90deg)}.header-name{font-size:.9rem}.header-tag{font-size:.68rem;white-space:nowrap}.header-in img.logo{height:34px}.header-in{gap:8px;padding:8px 10px}.lang button{padding:6px 10px;font-size:.82rem}.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -94,7 +104,7 @@ footer img{width:150px;margin-bottom:8px}
 </header>
 
 <main>
-  <div class="hero">
+  <div class="hero" id="homeHero">
     <img src="logo.png" alt="Traviqo Global">
     <h1 data-i18n-html="heroTitle">All <span class="b">GCC Countries</span> ↔ <span class="g">Kerala</span></h1>
     <p data-i18n="heroText">Welcome to Traviqo Global. Flight tickets, visa and documentation services between all GCC countries and Kerala — simple, friendly and reliable service.</p>
@@ -111,9 +121,13 @@ footer img{width:150px;margin-bottom:8px}
     <div class="grid" id="servicesGrid"></div>
   </section>
 
-  <section id="enquiry">
-    <h2 data-i18n="enquiryTitle">Send an Enquiry</h2>
-    <p class="sub" data-i18n="enquirySub">Fill in the details and we will get back to you.</p>
+  <section id="enquiry" class="hidden">
+    <button type="button" class="back-btn" id="backBtn">← <span data-i18n="back">Back to Services</span></button>
+    <div class="service-head">
+      <div class="big-icon" id="serviceIcon">✈️</div>
+      <h2 id="serviceTitle">Flight Tickets</h2>
+      <p id="serviceDesc">Fill in your travel details and we will get back to you with the best options.</p>
+    </div>
     <form class="panel" id="enquiryForm" novalidate>
       <label for="fName" data-i18n="name">Your Name</label>
       <input id="fName" name="name" type="text" autocomplete="name" required data-i18n-ph="namePh" placeholder="Full name">
@@ -124,7 +138,7 @@ footer img{width:150px;margin-bottom:8px}
       <label for="fService" data-i18n="service">Service</label>
       <select id="fService" name="service" required></select>
 
-      <div class="route">
+      <div class="route" id="routeWrap">
         <div>
           <label for="fFrom" data-i18n="from">From Airport</label>
           <div class="ac">
@@ -141,10 +155,18 @@ footer img{width:150px;margin-bottom:8px}
           </div>
         </div>
       </div>
-      <p class="hint" data-i18n="routeHint">Start typing to see airport options with IATA code. You can also type any airport name.</p>
+      <p class="hint" id="routeHint" data-i18n="routeHint">Start typing to see airport options with IATA code. You can also type any airport name.</p>
 
-      <label for="fDate" data-i18n="travelDate">Travel Date</label>
+      <label for="fExtra" id="extraLabel">Passengers</label>
+      <input id="fExtra" name="details" type="text" placeholder="e.g. 2 adults, 1 child">
+
+      <label for="fDate" id="dateLabel" data-i18n="travelDate">Travel Date</label>
       <input id="fDate" name="travelDate" type="date">
+
+      <div id="returnWrap">
+        <label for="fReturn" id="returnLabel">Return Date (if any)</label>
+        <input id="fReturn" name="returnDate" type="date">
+      </div>
 
       <label for="fMsg" data-i18n="message">Message</label>
       <textarea id="fMsg" name="message" data-i18n-ph="messagePh" placeholder="Anything else we should know?"></textarea>
@@ -185,7 +207,7 @@ footer img{width:150px;margin-bottom:8px}
   </section>
 </main>
 
-<footer>
+<footer id="siteFooter">
   <img src="logo.png" alt="Traviqo Global">
   <p><strong>Traviqo Global</strong> — <span data-i18n="tagline">Travels and Documentation</span></p>
   <p data-i18n="footerLine">All GCC countries ↔ Kerala</p>
@@ -242,7 +264,7 @@ email:"Email",address:"Address",footerLine:"All GCC countries ↔ Kerala",
 okMsg:"Thank you! Your enquiry has been sent. We will contact you soon. You can also send it on WhatsApp using the green button.",
 errMsg:"Sorry, the enquiry could not be sent by email. Please tap the green WhatsApp button to send it directly.",
 reqMsg:"Please fill in your name, phone number and service.",
-waHello:"Hello Traviqo Global, I have an enquiry.",waName:"Name",waPhone:"Phone",waService:"Service",waRoute:"Route",waDate:"Travel Date",waMessage:"Message"},
+waHello:"Hello Traviqo Global, I have an enquiry.",waName:"Name",waPhone:"Phone",waService:"Service",waRoute:"Route",waDate:"Travel Date",waMessage:"Message",back:"Back to Services",tapEnquire:"Tap to enquire →",waDetails:"Details",waReturn:"Return Date"},
 ml:{tagline:"ട്രാവൽസ് ആൻഡ് ഡോക്യുമെന്റേഷൻ",
 heroTitle:'എല്ലാ <span class="b">ജിസിസി രാജ്യങ്ങളും</span> ↔ <span class="g">കേരളം</span>',
 heroText:"ട്രാവിഖോ ഗ്ലോബലിലേക്ക് സ്വാഗതം. എല്ലാ ജിസിസി രാജ്യങ്ങളിൽ നിന്നും കേരളത്തിലോട്ടും തിരിച്ചും ഫ്ലൈറ്റ് ടിക്കറ്റുകൾ, വിസ, ഡോക്യുമെന്റേഷൻ സേവനങ്ങൾ — എളുപ്പവും വിശ്വസനീയവുമായ സേവനം.",
@@ -260,8 +282,20 @@ email:"ഇമെയിൽ",address:"വിലാസം",footerLine:"എല്ല
 okMsg:"നന്ദി! നിങ്ങളുടെ അന്വേഷണം അയച്ചു. ഞങ്ങൾ ഉടൻ ബന്ധപ്പെടും. പച്ച ബട്ടൺ ഉപയോഗിച്ച് വാട്സാപ്പിലും അയയ്ക്കാം.",
 errMsg:"ക്ഷമിക്കണം, ഇമെയിൽ വഴി അയയ്ക്കാൻ കഴിഞ്ഞില്ല. പച്ച വാട്സാപ്പ് ബട്ടൺ അമർത്തി നേരിട്ട് അയയ്ക്കൂ.",
 reqMsg:"ദയവായി പേര്, ഫോൺ നമ്പർ, സേവനം എന്നിവ പൂരിപ്പിക്കൂ.",
-waHello:"ഹലോ ട്രാവിഖോ ഗ്ലോബൽ, എനിക്ക് ഒരു അന്വേഷണമുണ്ട്.",waName:"പേര്",waPhone:"ഫോൺ",waService:"സേവനം",waRoute:"റൂട്ട്",waDate:"യാത്രാ തീയതി",waMessage:"സന്ദേശം"}
+waHello:"ഹലോ ട്രാവിഖോ ഗ്ലോബൽ, എനിക്ക് ഒരു അന്വേഷണമുണ്ട്.",waName:"പേര്",waPhone:"ഫോൺ",waService:"സേവനം",waRoute:"റൂട്ട്",waDate:"യാത്രാ തീയതി",waMessage:"സന്ദേശം",back:"സേവനങ്ങളിലേക്ക് മടങ്ങൂ",tapEnquire:"അന്വേഷിക്കാൻ അമർത്തൂ →",waDetails:"വിവരങ്ങൾ",waReturn:"മടക്ക തീയതി"}
 };
+
+var SERVICE_PAGES=[
+{descEn:"Fill in your travel details and we will get back to you with the best flight options.",descMl:"നിങ്ങളുടെ യാത്രാ വിവരങ്ങൾ പൂരിപ്പിക്കൂ, മികച്ച ഫ്ലൈറ്റ് ഓപ്ഷനുകളുമായി ഞങ്ങൾ ബന്ധപ്പെടും.",route:true,extraEn:"Passengers",extraMl:"യാത്രക്കാർ",extraPhEn:"e.g. 2 adults, 1 child",extraPhMl:"ഉദാ: 2 മുതിർന്നവർ, 1 കുട്ടി",dateEn:"Travel Date",dateMl:"യാത്രാ തീയതി",ret:true,retEn:"Return Date (if any)",retMl:"മടക്ക തീയതി (ഉണ്ടെങ്കിൽ)"},
+{descEn:"Tell us which country and visa you need, and we will guide you with the next steps.",descMl:"ഏത് രാജ്യത്തേക്കുള്ള ഏത് വിസയാണ് വേണ്ടതെന്ന് പറയൂ, അടുത്ത നടപടികൾ ഞങ്ങൾ പറഞ്ഞുതരാം.",route:false,extraEn:"Country & Visa Type",extraMl:"രാജ്യവും വിസ തരവും",extraPhEn:"e.g. UAE visit visa",extraPhMl:"ഉദാ: യുഎഇ വിസിറ്റ് വിസ",dateEn:"Preferred Travel Date",dateMl:"യാത്ര ചെയ്യാൻ ആഗ്രഹിക്കുന്ന തീയതി",ret:false},
+{descEn:"New passport or renewal — share your details and we will help you with the process.",descMl:"പുതിയ പാസ്പോർട്ടോ പുതുക്കലോ — വിവരങ്ങൾ നൽകൂ, നടപടികളിൽ ഞങ്ങൾ സഹായിക്കാം.",route:false,extraEn:"New Passport or Renewal?",extraMl:"പുതിയ പാസ്പോർട്ടോ പുതുക്കലോ?",extraPhEn:"e.g. Renewal",extraPhMl:"ഉദാ: പുതുക്കൽ",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false},
+{descEn:"Tell us where you want to stay and your dates, and we will find suitable hotels.",descMl:"എവിടെ താമസിക്കണം, ഏത് തീയതികളിൽ എന്ന് പറയൂ, അനുയോജ്യമായ ഹോട്ടലുകൾ കണ്ടെത്താം.",route:false,extraEn:"Destination & Guests",extraMl:"സ്ഥലവും അതിഥികളും",extraPhEn:"e.g. Dubai, 2 guests",extraPhMl:"ഉദാ: ദുബായ്, 2 പേർ",dateEn:"Check-in Date",dateMl:"ചെക്ക്-ഇൻ തീയതി",ret:true,retEn:"Check-out Date",retMl:"ചെക്ക്-ഔട്ട് തീയതി"},
+{descEn:"Share your route and travel date, and we will help with train booking.",descMl:"റൂട്ടും യാത്രാ തീയതിയും നൽകൂ, ട്രെയിൻ ബുക്കിംഗിൽ സഹായിക്കാം.",route:true,extraEn:"Passengers",extraMl:"യാത്രക്കാർ",extraPhEn:"e.g. 2 adults",extraPhMl:"ഉദാ: 2 മുതിർന്നവർ",dateEn:"Travel Date",dateMl:"യാത്രാ തീയതി",ret:true,retEn:"Return Date (if any)",retMl:"മടക്ക തീയതി (ഉണ്ടെങ്കിൽ)"},
+{descEn:"Share your route and travel date, and we will help with bus booking.",descMl:"റൂട്ടും യാത്രാ തീയതിയും നൽകൂ, ബസ് ബുക്കിംഗിൽ സഹായിക്കാം.",route:true,extraEn:"Passengers",extraMl:"യാത്രക്കാർ",extraPhEn:"e.g. 2 adults",extraPhMl:"ഉദാ: 2 മുതിർന്നവർ",dateEn:"Travel Date",dateMl:"യാത്രാ തീയതി",ret:true,retEn:"Return Date (if any)",retMl:"മടക്ക തീയതി (ഉണ്ടെങ്കിൽ)"},
+{descEn:"New PAN card or correction — share your details and we will guide you.",descMl:"പുതിയ പാൻ കാർഡോ തിരുത്തലോ — വിവരങ്ങൾ നൽകൂ, ഞങ്ങൾ വഴികാട്ടാം.",route:false,extraEn:"New PAN Card or Correction?",extraMl:"പുതിയ പാൻ കാർഡോ തിരുത്തലോ?",extraPhEn:"e.g. New PAN card",extraPhMl:"ഉദാ: പുതിയ പാൻ കാർഡ്",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false},
+{descEn:"Tell us which document help you need, and we will get back to you.",descMl:"ഏത് രേഖാ സഹായമാണ് വേണ്ടതെന്ന് പറയൂ, ഞങ്ങൾ ബന്ധപ്പെടും.",route:false,extraEn:"Document Type",extraMl:"രേഖയുടെ തരം",extraPhEn:"e.g. Attestation",extraPhMl:"ഉദാ: അറ്റസ്റ്റേഷൻ",dateEn:"Preferred Date",dateMl:"ഇഷ്ടപ്പെട്ട തീയതി",ret:false}
+];
+var currentService=0;
 var lang="en";
 try{lang=localStorage.getItem("traviqo-lang")||"en";}catch(e){}
 if(lang!=="ml")lang="en";
@@ -275,13 +309,51 @@ function render(){
   $("langEn").classList.toggle("active",lang==="en");
   $("langMl").classList.toggle("active",lang==="ml");
   $("gccChips").innerHTML=GCC.map(function(c){return '<span class="chip">'+(lang==="ml"?c[1]:c[0])+'</span>';}).join("")+'<span class="chip">↔ '+(lang==="ml"?"കേരളം":"Kerala")+'</span>';
-  $("servicesGrid").innerHTML=SERVICES.map(function(s){
-    return '<div class="card"><div class="icon">'+s[0]+'</div><h3>'+(lang==="ml"?s[2]:s[1])+'</h3></div>';}).join("");
+  $("servicesGrid").innerHTML=SERVICES.map(function(s,i){
+    return '<button type="button" class="card" data-service="'+i+'"><div class="icon">'+s[0]+'</div><h3>'+(lang==="ml"?s[2]:s[1])+'</h3><span class="tap">'+t.tapEnquire+'</span></button>';}).join("");
+  document.querySelectorAll("#servicesGrid .card").forEach(function(c){
+    c.addEventListener("click",function(){openService(parseInt(c.getAttribute("data-service"),10));});
+  });
+  applyServicePage();
   var sel=$("fService"),cur=sel.value;
   sel.innerHTML=SERVICES.map(function(s){return '<option value="'+s[1]+'">'+(lang==="ml"?s[2]:s[1])+'</option>';}).join("");
   if(cur)sel.value=cur;
   updateWhatsApp();
 }
+function applyServicePage(){
+  var cfg=SERVICE_PAGES[currentService],svc=SERVICES[currentService],ml=(lang==="ml");
+  $("serviceIcon").textContent=svc[0];
+  $("serviceTitle").textContent=ml?svc[2]:svc[1];
+  $("serviceDesc").textContent=ml?cfg.descMl:cfg.descEn;
+  $("fService").value=svc[1];
+  $("routeWrap").classList.toggle("hidden",!cfg.route);
+  $("routeHint").classList.toggle("hidden",!cfg.route);
+  $("extraLabel").textContent=ml?cfg.extraMl:cfg.extraEn;
+  $("fExtra").placeholder=ml?cfg.extraPhMl:cfg.extraPhEn;
+  $("dateLabel").textContent=ml?cfg.dateMl:cfg.dateEn;
+  $("returnWrap").classList.toggle("hidden",!cfg.ret);
+  if(cfg.ret)$("returnLabel").textContent=ml?cfg.retMl:cfg.retEn;
+}
+function openService(i){
+  currentService=i;applyServicePage();updateWhatsApp();
+  $("homeHero").classList.add("hidden");$("services").classList.add("hidden");
+  $("contact").classList.add("hidden");$("siteFooter").classList.add("hidden");
+  $("enquiry").classList.remove("hidden");
+  window.scrollTo(0,0);
+  try{history.pushState({service:i},"","#"+SERVICES[i][1].toLowerCase().replace(/[^a-z]+/g,"-"));}catch(e){}
+}
+function closeService(){
+  $("enquiry").classList.add("hidden");
+  $("homeHero").classList.remove("hidden");$("services").classList.remove("hidden");
+  $("contact").classList.remove("hidden");$("siteFooter").classList.remove("hidden");
+  window.scrollTo(0,0);
+  try{history.pushState({},"","#services");}catch(e){}
+}
+$("backBtn").addEventListener("click",closeService);
+window.addEventListener("popstate",function(){if(!$("enquiry").classList.contains("hidden"))closeService();});
+document.querySelectorAll('a[href="#enquiry"]').forEach(function(a){
+  a.addEventListener("click",function(ev){ev.preventDefault();openService(0);});
+});
 function setLang(l){lang=l;try{localStorage.setItem("traviqo-lang",l);}catch(e){}render();}
 $("langEn").addEventListener("click",function(){setLang("en");});
 $("langMl").addEventListener("click",function(){setLang("ml");});
@@ -314,8 +386,11 @@ $("swapBtn").addEventListener("click",function(){
 });
 function enquiryData(){
   var from=$("fFrom").value.trim(),to=$("fTo").value.trim();
+  var showRoute=SERVICE_PAGES[currentService].route;
   return{name:$("fName").value.trim(),phone:$("fPhone").value.trim(),service:$("fService").value,
-    from:from,to:to,route:(from||to)?(from+" → "+to):"",travelDate:$("fDate").value,message:$("fMsg").value.trim()};
+    from:showRoute?from:"",to:showRoute?to:"",route:(showRoute&&(from||to))?(from+" → "+to):"",
+    details:$("fExtra").value.trim(),travelDate:$("fDate").value,
+    returnDate:SERVICE_PAGES[currentService].ret?$("fReturn").value:"",message:$("fMsg").value.trim()};
 }
 function updateWhatsApp(){
   var d=enquiryData(),t=T[lang],lines=[t.waHello];
@@ -323,12 +398,19 @@ function updateWhatsApp(){
   if(d.phone)lines.push(t.waPhone+": "+d.phone);
   if(d.service)lines.push(t.waService+": "+d.service);
   if(d.route)lines.push(t.waRoute+": "+d.route);
+  if(d.details)lines.push(t.waDetails+": "+d.details);
   if(d.travelDate)lines.push(t.waDate+": "+d.travelDate);
+  if(d.returnDate)lines.push(t.waReturn+": "+d.returnDate);
   if(d.message)lines.push(t.waMessage+": "+d.message);
   $("waSendBtn").href="https://wa.me/919400278473?text="+encodeURIComponent(lines.join("\n"));
 }
-["fName","fPhone","fService","fDate","fMsg"].forEach(function(id){
+["fName","fPhone","fDate","fReturn","fExtra","fMsg"].forEach(function(id){
   $(id).addEventListener("input",updateWhatsApp);$(id).addEventListener("change",updateWhatsApp);
+});
+$("fService").addEventListener("change",function(){
+  var idx=SERVICES.findIndex(function(s){return s[1]===$("fService").value;});
+  if(idx>-1){currentService=idx;applyServicePage();}
+  updateWhatsApp();
 });
 $("enquiryForm").addEventListener("submit",function(ev){
   ev.preventDefault();
@@ -340,7 +422,7 @@ $("enquiryForm").addEventListener("submit",function(ev){
     method:"POST",
     headers:{"Content-Type":"application/json","Accept":"application/json"},
     body:JSON.stringify({name:d.name,phone:d.phone,service:d.service,from:d.from,to:d.to,route:d.route,
-      travelDate:d.travelDate,message:d.message,
+      details:d.details,travelDate:d.travelDate,returnDate:d.returnDate,message:d.message,
       _subject:"New Website Enquiry – Traviqo Global",_template:"table"})
   }).then(function(r){if(!r.ok)throw new Error("send failed");return r.json();})
   .then(function(){status.className="status ok";status.textContent=t.okMsg;})
