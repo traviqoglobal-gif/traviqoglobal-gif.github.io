@@ -19,7 +19,10 @@ h1{margin:0 0 6px;font-size:26px;color:#0478b6}.sub{margin:0 0 22px;color:#5b6b7
 <p class="sub">Travels and Documentation</p>
 <div class="amount" id="amt"></div>
 <div class="upi">UPI ID: 9497628473@iob</div>
-<a class="btn" id="pay" href="#">Pay with UPI App</a>
+<a class="btn" id="gpay" href="#" style="background:#4285f4">Google Pay</a>
+<a class="btn" id="phonepe" href="#" style="background:#5f259f">PhonePe</a>
+<a class="btn" id="paytm" href="#" style="background:#00b9f1">Paytm</a>
+<a class="btn" id="pay" href="#">Other UPI App</a>
 <p class="note">Tap the button to open Google Pay / PhonePe / Paytm.<br>Payment cheythathinu shesham screenshot WhatsApp-il ayakkuka.</p>
 </div>
 <script>
@@ -27,7 +30,11 @@ var p=new URLSearchParams(location.search);
 var amount=p.get('amount')||'1';
 var note=p.get('note')||'Traviqo Global Payment';
 document.getElementById('amt').textContent='₹'+Number(amount).toLocaleString('en-IN');
-document.getElementById('pay').href='upi://pay?pa=9497628473@iob&pn='+encodeURIComponent('Traviqo Global')+'&am='+encodeURIComponent(amount)+'&cu=INR&tn='+encodeURIComponent(note);
+var q='pa=9497628473@iob&pn='+encodeURIComponent('Traviqo Global')+'&am='+encodeURIComponent(amount)+'&cu=INR&tn='+encodeURIComponent(note);
+document.getElementById('pay').href='upi://pay?'+q;
+document.getElementById('gpay').href='gpay://upi/pay?'+q;
+document.getElementById('phonepe').href='phonepe://pay?'+q;
+document.getElementById('paytm').href='paytmmp://pay?'+q;
 </script>
 </body>
 </html>
