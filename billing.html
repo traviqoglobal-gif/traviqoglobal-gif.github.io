@@ -644,17 +644,18 @@ function setF(doc, size, bold, color){
   var c = color || DARK; doc.setTextColor(c[0], c[1], c[2]);
 }
 function drawLogo(doc, x, y, w){
-  /* Clean one-line wordmark: Traviqo (blue) Global (green), same size/baseline.
-     The logo.png image has "Global" indented under "Traviqo", which looks misaligned. */
-  var size = 21;
+  /* Stacked wordmark per Ajmal: "Traviqo" (blue) on top, "Global" (green)
+     directly below it, both left-aligned at the same x — not indented
+     like logo.png, and not on one line. */
+  var size = 20;
   setF(doc, size, true, BLUE);
-  var w1 = doc.getTextWidth("Traviqo ");
-  var w2 = doc.getTextWidth("Global");
-  if(w1 + w2 > w){ size = Math.floor(size * w / (w1 + w2)); setF(doc, size, true, BLUE); w1 = doc.getTextWidth("Traviqo "); }
-  var base = y + size * 0.42;
+  var w1 = doc.getTextWidth("Traviqo");
+  if(w1 > w){ size = Math.floor(size * w / w1); setF(doc, size, true, BLUE); }
+  var lineH = size * 0.40;
+  var base = y + size * 0.36;
   doc.text("Traviqo", x, base);
   setF(doc, size, true, GREEN);
-  doc.text("Global", x + w1, base);
+  doc.text("Global", x, base + lineH);
 }
 function bottomBand(doc, rightText){
   doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]); doc.rect(0, 287, 150, 10, "F");
@@ -798,16 +799,12 @@ function buildTicketPDF(bill){
     setF(doc, 22, true, DARK);
     doc.text(t.from || "---", 58, y + 15);
     doc.text(t.to || "---", 191, y + 15, {align: "right"});
-    /* dashed route with plane pointing right: departure -> arrival */
+    /* dashed route line only — no flight signal/plane icon (Ajmal asked to remove it) */
     doc.setDrawColor(150, 175, 192); doc.setLineWidth(0.4);
     if(doc.setLineDashPattern) doc.setLineDashPattern([1.6, 1.6], 0);
     doc.line(86, y + 12, 158, y + 12);
     if(doc.setLineDashPattern) doc.setLineDashPattern([], 0);
     doc.circle(84, y + 12, 1.6); doc.circle(161, y + 12, 1.6);
-    doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]);
-    /* plane/arrow head: apex on the right, pointing toward arrival */
-    doc.triangle(128, y + 12, 119, y + 8.8, 119, y + 15.2, "F");
-    doc.triangle(119, y + 12, 114, y + 9.6, 114, y + 14.4, "F");
     setF(doc, 10, false, GREY);
     doc.text(fromCity + (t.terminal ? " - " + t.terminal : ""), 58, y + 22);
     doc.text(toCity, 191, y + 22, {align: "right"});
