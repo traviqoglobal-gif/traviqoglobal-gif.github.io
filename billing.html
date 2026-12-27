@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traviqo Billing</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Traviqo Billing">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0478b6">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="billing-manifest.json">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#0478b6;--green:#70c047;--dark:#12303f;--muted:#5b7180;--line:#dbe6ec;--bg:#f4f8fa;--amber:#fff4d6;--amberline:#e5a800;--red:#c0392b}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--dark);padding-bottom:86px}
+header{background:#fff;border-bottom:3px solid var(--green);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+header img{height:42px;width:auto}
+header h1{font-size:20px;margin:0;color:var(--blue)}
+header .sub{font-size:12px;color:var(--muted)}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:17px;color:var(--blue)}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--dark);-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+input.uncertain{background:var(--amber);border-color:var(--amberline)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{font-size:16px;font-weight:700;border:0;border-radius:12px;padding:15px 14px;min-height:54px;cursor:pointer;width:100%}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-outline{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn-grey{background:#eef4f7;color:var(--dark)}
+.btn-small{min-height:44px;padding:9px 10px;font-size:14px}
+.mt{margin-top:12px}
+.total-box{display:flex;justify-content:space-between;align-items:center;background:#eef7fc;border:1.5px solid var(--blue);border-radius:12px;padding:14px;margin-top:14px;font-size:18px;font-weight:800}
+.warn{background:var(--amber);border:1.5px solid var(--amberline);border-radius:10px;padding:11px 13px;margin-top:12px;font-size:14px;font-weight:600;display:none}
+.err{background:#fdecea;border:1.5px solid var(--red);color:var(--red);border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:14px;font-weight:600;display:none}
+.ok{background:#eaf7e2;border:1.5px solid var(--green);border-radius:10px;padding:11px 13px;margin-top:12px;font-size:14px;font-weight:600;display:none}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border-radius:0;min-height:62px;font-size:13px;color:var(--muted);padding:8px 2px}
+nav.tabs button .ic{display:block;font-size:21px;line-height:1.15}
+nav.tabs button.active{color:var(--blue);box-shadow:inset 0 3px 0 var(--green)}
+section.tab{display:none}section.tab.active{display:block}
+.share-step{border:2px solid var(--green);border-radius:14px;padding:14px;margin-top:14px;background:#fbfff8}
+.share-step h3{margin:0 0 10px;font-size:16px}
+textarea.typing{font-size:15px;background:#f8fbfc;min-height:96px}
+.upload-box{border:2.5px dashed var(--blue);border-radius:14px;padding:20px;text-align:center;background:#f2f9fc;cursor:pointer}
+.upload-box .big{font-size:34px}
+.upload-box p{margin:6px 0 0;font-weight:700;color:var(--blue)}
+.hist-item{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:11px;background:#fff}
+.hist-item .top{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.hist-item .meta{font-size:13px;color:var(--muted);margin:4px 0 10px;line-height:1.5}
+.paid{color:#3d8b1e}.unpaid{color:var(--red)}
+.hist-btns{display:flex;gap:7px;flex-wrap:wrap}.hist-btns button{flex:1;min-width:78px}
+.totals{display:flex;gap:10px}.totals .t{flex:1;background:#eef7fc;border-radius:12px;padding:11px;text-align:center}
+.totals .t b{display:block;font-size:16px}.totals .t span{font-size:12px;color:var(--muted);font-weight:700}
+#upiCanvas{width:100%;max-width:380px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:12px}
+.preview-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.preview-line b{text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Traviqo Global">
+  <div><h1>Traviqo Billing</h1><div class="sub">Travels and Documentation</div></div>
+</header>
+<main>
+<div id="libError" class="err"></div>
+
+<!-- ============ TICKET TAB ============ -->
+<section id="tab-ticket" class="tab active">
+  <div class="card">
+    <h2>1. Supplier Ticket PDF</h2>
+    <div class="upload-box" id="uploadBox">
+      <div class="big">📄</div>
+      <p>Ticket PDF Upload Cheyyuka</p>
+      <div class="hint">Tap here to select the supplier ticket PDF</div>
+    </div>
+    <input type="file" id="pdfInput" accept="application/pdf,.pdf" style="display:none">
+    <div id="parseStatus" class="hint"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Ticket Details</h2>
+    <label>Passenger Name</label>
+    <input id="t_name" autocomplete="off" placeholder="Passenger full name">
+    <div class="row">
+      <div><label>PNR</label><input id="t_pnr" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="6ORG4B"></div>
+      <div><label>E-ticket Number</label><input id="t_eticket" autocomplete="off" inputmode="numeric" placeholder="5142381606160"></div>
+    </div>
+    <div class="row">
+      <div><label>Airline</label><input id="t_airline" autocomplete="off" placeholder="Air Arabia"></div>
+      <div><label>Flight No</label><input id="t_flight" autocomplete="off" autocapitalize="characters" placeholder="G9 728"></div>
+    </div>
+    <div class="row">
+      <div><label>From Code</label><input id="t_from" autocomplete="off" autocapitalize="characters" maxlength="3" placeholder="RKT"></div>
+      <div><label>To Code</label><input id="t_to" autocomplete="off" autocapitalize="characters" maxlength="3" placeholder="CCJ"></div>
+    </div>
+    <div class="row">
+      <div><label>From City</label><input id="t_fromCity" autocomplete="off" placeholder="Ras Al Khaimah"></div>
+      <div><label>To City</label><input id="t_toCity" autocomplete="off" placeholder="Kozhikode"></div>
+    </div>
+    <div class="row">
+      <div><label>Departure Date</label><input id="t_depDate" autocomplete="off" placeholder="28 May 2026"></div>
+      <div><label>Departure Time</label><input id="t_depTime" autocomplete="off" placeholder="12:20"></div>
+    </div>
+    <div class="row">
+      <div><label>Arrival Date</label><input id="t_arrDate" autocomplete="off" placeholder="28 May 2026"></div>
+      <div><label>Arrival Time</label><input id="t_arrTime" autocomplete="off" placeholder="17:45"></div>
+    </div>
+    <div class="row">
+      <div><label>Hand Baggage</label><input id="t_hand" autocomplete="off" placeholder="7 Kg"></div>
+      <div><label>Checked Baggage</label><input id="t_checked" autocomplete="off" placeholder="30 Kg"></div>
+    </div>
+    <div class="row">
+      <div><label>Terminal</label><input id="t_terminal" autocomplete="off" placeholder="Terminal 2"></div>
+      <div><label>Duration</label><input id="t_duration" autocomplete="off" placeholder="3h 55m"></div>
+    </div>
+    <label>Booking Date</label>
+    <input id="t_bookingDate" autocomplete="off">
+    <div class="hint">Yellow colour = check cheyyuka (name / PNR sure alla).</div>
+  </div>
+
+  <div class="card">
+    <h2>3. Amount</h2>
+    <div class="row">
+      <div><label>Ticket Amount</label><input id="t_amount" type="number" inputmode="decimal" min="0" placeholder="19500"></div>
+      <div><label>Service Charge</label><input id="t_service" type="number" inputmode="decimal" min="0" placeholder="500"></div>
+    </div>
+    <label>Currency</label>
+    <select id="t_currency"><option value="INR">INR (₹)</option><option value="AED">AED</option></select>
+    <div class="total-box"><span>Total</span><span id="t_total">₹0</span></div>
+    <div class="warn" id="t_warn">⚠️ Total zero aanu. Amount kodukkuka.</div>
+    <button class="btn-green mt" id="t_generate">Generate Invoice + Ticket</button>
+    <div id="t_done" class="ok"></div>
+    <div id="t_share"></div>
+  </div>
+</section>
+
+<!-- ============ SERVICES TAB ============ -->
+<section id="tab-services" class="tab">
+  <div class="card">
+    <h2>Service Bill</h2>
+    <label>Customer Name</label>
+    <input id="s_name" autocomplete="off" placeholder="Customer full name">
+    <label>Phone (optional)</label>
+    <input id="s_phone" autocomplete="off" inputmode="tel" placeholder="+91 ...">
+    <label>Service</label>
+    <select id="s_service">
+      <option>UAE Visit Visa</option><option>Visa Services</option><option>Hotel Booking</option>
+      <option>Passport Services</option><option>PAN Card</option><option>Train Booking</option>
+      <option>Bus Booking</option><option>Documentation</option><option>Other</option>
+    </select>
+    <label>Description</label>
+    <input id="s_desc" autocomplete="off" placeholder="e.g. 30 days visit visa">
+    <div class="row">
+      <div><label>Amount</label><input id="s_amount" type="number" inputmode="decimal" min="0" placeholder="10000"></div>
+      <div><label>Service Charge</label><input id="s_serviceCharge" type="number" inputmode="decimal" min="0" placeholder="500"></div>
+    </div>
+    <label>Currency</label>
+    <select id="s_currency"><option value="INR">INR (₹)</option><option value="AED">AED</option></select>
+    <div class="total-box"><span>Total</span><span id="s_total">₹0</span></div>
+    <div class="warn" id="s_warn">⚠️ Total zero aanu. Amount kodukkuka.</div>
+    <button class="btn-green mt" id="s_generate">Generate Invoice</button>
+    <div id="s_done" class="ok"></div>
+    <div id="s_share"></div>
+  </div>
+</section>
+
+<!-- ============ UPI QR TAB ============ -->
+<section id="tab-upi" class="tab">
+  <div class="card">
+    <h2>UPI QR Code</h2>
+    <label>Amount (₹)</label>
+    <input id="u_amount" type="number" inputmode="decimal" min="0" placeholder="20000">
+    <label>Customer / Note (optional)</label>
+    <input id="u_note" autocomplete="off" placeholder="Customer name">
+    <button class="btn-blue mt" id="u_generate">Generate QR</button>
+    <div class="warn" id="u_warn">⚠️ Amount kodukkuka.</div>
+    <div id="u_result" style="display:none">
+      <div class="mt"><canvas id="upiCanvas" width="900" height="1240"></canvas></div>
+      <button class="btn-green mt" id="u_share">Share QR Image</button>
+      <button class="btn-outline mt" id="u_download">Download PNG</button>
+      <label>Message</label>
+      <textarea class="typing" id="u_text" readonly></textarea>
+      <button class="btn-grey mt" id="u_copy">Copy Message</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HISTORY TAB ============ -->
+<section id="tab-history" class="tab">
+  <div class="card">
+    <h2>Bill History</h2>
+    <div id="histTotals"></div>
+    <label>Search</label>
+    <input id="h_search" autocomplete="off" placeholder="Name, invoice no, sector...">
+    <div id="histList" class="mt"></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="ticket" class="active"><span class="ic">✈️</span>Ticket</button>
+  <button data-tab="services"><span class="ic">🧾</span>Services</button>
+  <button data-tab="upi"><span class="ic">▦</span>UPI QR</button>
+  <button data-tab="history"><span class="ic">🗂️</span>History</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+"use strict";
+/* ================= constants / utils ================= */
+var WHATSAPP_DISPLAY = "+91 94002 78473";
+var WHATSAPP_LINK = "https://wa.me/919400278473";
+var EMAIL = "traviqoglobal@gmail.com";
+var ADDRESS = "Kanmanam Thekkumuri, Tirur, Kerala 676551";
+var BLUE = [4,120,182], GREEN = [112,192,71], DARK = [18,48,63], GREY = [91,113,128];
+var LS_BILLS = "traviqoBillingBills", LS_COUNTER = "traviqoBillingCounter";
+function $(id){ return document.getElementById(id); }
+function val(id){ return ($(id).value || "").trim(); }
+function num(id){ var n = parseFloat($(id).value); return isNaN(n) ? 0 : n; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmtNum(n){ return Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2}); }
+function fmtMoney(n,cur){ return cur==="AED" ? "AED " + fmtNum(n) : "₹" + fmtNum(n); }
+function todayText(){ return new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
+function titleCase(s){ return String(s||"").toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase();}); }
+function upiLink(amount){ return "upi://pay?pa=9497628473@iob&pn=MOHAMED%20AJMAL%20T%20P&am=" + Number(amount).toFixed(2) + "&cu=INR"; }
+
+function lsGet(key, fallback){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function lsSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e){ alert("Phone storage full / blocked aanu. Bill save cheyyan pattiyilla."); return false; }
+}
+function nextInvoiceNo(){
+  var year = new Date().getFullYear();
+  var c = lsGet(LS_COUNTER, {year:year, seq:0});
+  if(c.year !== year){ c = {year:year, seq:0}; }
+  c.seq += 1;
+  lsSet(LS_COUNTER, c);
+  var s = String(c.seq); while(s.length < 4) s = "0" + s;
+  return "TG-" + year + "-" + s;
+}
+function getBills(){ var b = lsGet(LS_BILLS, []); return Array.isArray(b) ? b : []; }
+function saveBill(bill){
+  var bills = getBills(); bills.unshift(bill); lsSet(LS_BILLS, bills);
+}
+function updateBill(id, patch){
+  var bills = getBills();
+  for(var i=0;i<bills.length;i++){ if(bills[i].id === id){ for(var k in patch) bills[i][k] = patch[k]; } }
+  lsSet(LS_BILLS, bills);
+}
+
+/* library check */
+function checkLibs(){
+  var missing = [];
+  if(typeof window.pdfjsLib === "undefined") missing.push("PDF reader (pdf.js)");
+  if(!(window.jspdf && window.jspdf.jsPDF)) missing.push("PDF maker (jsPDF)");
+  if(typeof window.QRCode === "undefined") missing.push("QR code");
+  if(missing.length){
+    var el = $("libError");
+    el.style.display = "block";
+    el.textContent = "⚠️ Internet library load aayilla: " + missing.join(", ") + ". Internet check cheyth page refresh cheyyuka.";
+  }
+  if(window.pdfjsLib){
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  return missing;
+}
+
+/* ================= tabs ================= */
+var tabBtns = document.querySelectorAll("nav.tabs button");
+tabBtns.forEach(function(b){
+  b.addEventListener("click", function(){
+    tabBtns.forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    document.querySelectorAll("section.tab").forEach(function(s){ s.classList.remove("active"); });
+    $("tab-" + b.getAttribute("data-tab")).classList.add("active");
+    if(b.getAttribute("data-tab") === "history") renderHistory();
+    window.scrollTo(0,0);
+  });
+});
+
+/* ================= ticket parser ================= */
+var AIRLINES = {G9:"Air Arabia",IX:"Air India Express",AI:"Air India","6E":"IndiGo",EK:"Emirates",
+  FZ:"flydubai",QR:"Qatar Airways",WY:"Oman Air",SV:"Saudia",KU:"Kuwait Airways",GF:"Gulf Air",
+  EY:"Etihad Airways",XY:"flynas",OV:"SalamAir",SG:"SpiceJet",UK:"Vistara",QP:"Akasa Air",J9:"Jazeera Airways"};
+var CITIES = {RKT:"Ras Al Khaimah",SHJ:"Sharjah",DXB:"Dubai",AUH:"Abu Dhabi",DWC:"Dubai",
+  CCJ:"Kozhikode",CNN:"Kannur",COK:"Kochi",TRV:"Thiruvananthapuram",BLR:"Bengaluru",MAA:"Chennai",
+  BOM:"Mumbai",DEL:"Delhi",HYD:"Hyderabad",DOH:"Doha",MCT:"Muscat",KWI:"Kuwait",BAH:"Bahrain",
+  RUH:"Riyadh",JED:"Jeddah",DMM:"Dammam",MED:"Madinah",SLL:"Salalah",AAN:"Al Ain",FJR:"Fujairah"};
+var BAD_NAME = /CONTACT|INFORMATION|EMAIL|GMAIL|\.COM|RESERVATION|CONFIRMED|PASSENGER|ITINERARY|TICKET|BOOKING|SUPPORT|CUSTOMER|AIRLINE|ECONOMY|TOTAL|AMOUNT|BAGGAGE|TERMINAL/i;
+var PNR_STOP = {ECONOMY:1,RESERV:1,BOOKIN:1,TICKET:1,FLIGHT:1,PASSEN:1,SECTOR:1,BAGGAG:1,TERMIN:1,DEPART:1,ARRIVA:1,STATUS:1,ADULT:1,CHILD:1,INFANT:1,AMOUNT:1,TOTAL:1,PLEASE:1,CHECK:1,ONLINE:1,TRAVEL:1,GLOBAL:1,KERALA:1};
+
+function cleanName(raw){
+  if(!raw) return "";
+  var n = String(raw).replace(/^(MR|MRS|MS|MISS|MSTR|DR)\.?\s+/i,"").replace(/\s+/g," ").trim();
+  n = n.replace(/[^A-Za-z .'-]/g,"").trim();
+  if(n.length < 3 || BAD_NAME.test(n)) return "";
+  if(n.split(" ").length < 2 && n.length < 5) return "";
+  return titleCase(n);
+}
+function firstMatch(text, patterns){
+  for(var i=0;i<patterns.length;i++){
+    var m = text.match(patterns[i]);
+    if(m && m[1]) return m[1].trim();
+  }
+  return "";
+}
+function parseTicketText(rawText){
+  var text = " " + String(rawText||"").replace(/\u00a0/g," ") + " ";
+  var flat = text.replace(/\s+/g," ").replace(/\bP\s+N\s+R\b/g, "PNR");
+  var out = {name:"",pnr:"",airline:"",flight:"",from:"",to:"",fromCity:"",toCity:"",
+    depDate:"",depTime:"",arrDate:"",arrTime:"",eticket:"",hand:"",checked:"",
+    terminal:"",duration:"",bookingDate:"",nameSure:false,pnrSure:false};
+
+  /* ---- passenger name ---- */
+  var name = "";
+  /* First Name / Last Name fields (Air Arabia) */
+  var fn = firstMatch(flat, [/First Name\s*[:\-]?\s*([A-Za-z][A-Za-z .'-]{1,40}?)(?=\s+(?:Last Name|Contact|Passport|E-?ticket|Booking|$))/i]);
+  var ln = firstMatch(flat, [/Last Name\s*[:\-]?\s*([A-Za-z][A-Za-z .'-]{1,40}?)(?=\s+(?:Contact|Passport|E-?ticket|Booking|First Name|$))/i]);
+  if(fn && ln && !BAD_NAME.test(fn) && !BAD_NAME.test(ln)) name = cleanName(fn + " " + ln);
+  /* labelled names (TBO / MakeMyTrip) */
+  if(!name) name = cleanName(firstMatch(flat, [
+    /Lead Passenger Name\s*[:\-]?\s*(?:Mr|Mrs|Ms|Miss)?\.?\s*([A-Za-z][A-Za-z .'-]{2,50}?)(?=\s+(?:PNR|Airline|Sector|Depart|Booking|Contact|E-?ticket|Phone|Email|$))/i,
+    /Passenger Name\s*[:\-]\s*(?:Mr|Mrs|Ms|Miss)?\.?\s*([A-Za-z][A-Za-z .'-]{2,50}?)(?=\s+(?:PNR|Airline|Sector|Depart|Booking|Contact|E-?ticket|Phone|Email|Age|Gender|$))/i,
+    /Traveller(?:\s*Name)?\s*[:\-]\s*(?:Mr|Mrs|Ms|Miss)?\.?\s*([A-Za-z][A-Za-z .'-]{2,50}?)(?=\s+(?:PNR|Airline|Sector|Depart|Booking|Contact|E-?ticket|Age|Gender|$))/i,
+    /Guest Name\s*[:\-]\s*(?:Mr|Mrs|Ms|Miss)?\.?\s*([A-Za-z][A-Za-z .'-]{2,50}?)(?=\s+(?:PNR|Booking|Contact|$))/i
+  ]));
+  /* Akbar slash name LAST/FIRST */
+  if(!name){
+    var slash = flat.match(/\b([A-Z]{2,25})\/([A-Z]{2,25})\b/);
+    if(slash && !BAD_NAME.test(slash[1]) && !BAD_NAME.test(slash[2]) &&
+       !(CITIES[slash[1]] && CITIES[slash[2]]) && (slash[1].length + slash[2].length) >= 7)
+      name = cleanName(slash[2].trim() + " " + slash[1].trim());
+  }
+  /* Mr/Mrs NAME (Air Arabia / Air India Express / Away) — scan all, take first clean */
+  if(!name){
+    var re = /\b(?:Mr|Mrs|Ms|Miss|Mstr)\.?\s+([A-Z][A-Za-z]+(?:[\s—\-–]+[A-Z][A-Za-z]+){1,5})/g, m;
+    while((m = re.exec(flat)) !== null){
+      var cand = m[1].replace(/\s+(?:E-?ticket|Passport|Booking|Contact|Reservation|Air|Rewards).*$/i,"").trim();
+      var kept = [];
+      cand.split(/\s+/).forEach(function(w){
+        if(/^(Seat|Meal|Baggage|Barcode|Economy|Type)$/i.test(w)) return;
+        if(!/^[A-Za-z]/.test(w) || /^(Adult|Child|Infant)$/i.test(w) || /\d/.test(w)) return;
+        kept.push(w);
+      });
+      cand = kept.join(" ");
+      var c = cleanName(cand);
+      if(c){ name = c; break; }
+    }
+  }
+  out.name = name; out.nameSure = !!name;
+
+  /* ---- PNR ---- */
+  var pnr = firstMatch(flat, [
+    /(?:PNR|Reservation Number|Booking Reference|Booking Ref|Record Locator|Confirmation Code)\s*(?:No\.?|Number)?\s*[:\-#]?\s*\(?\s*([A-Z0-9]{6})\b/i,
+    /\(\s*([A-Z0-9]{6})\s*\)\s*(?:PNR|confirmed)?/i
+  ]).toUpperCase();
+  if(pnr && (PNR_STOP[pnr] || /^[A-Z]{6}$/.test(pnr) && PNR_STOP[pnr])) pnr = "";
+  if(pnr && !/\d/.test(pnr) && BAD_NAME.test(pnr)) pnr = "";
+  if(!pnr){
+    /* standalone 6-char code near a PNR / reservation label */
+    var labels = ["PNR", "RESERVATION NUMBER", "BOOKING REFERENCE", "BOOKING REF", "RECORD LOCATOR"];
+    for(var li = 0; li < labels.length && !pnr; li++){
+      var idx = flat.toUpperCase().indexOf(labels[li]);
+      if(idx < 0) continue;
+      var near = flat.slice(idx, idx + 220).match(/\b([A-Z0-9]{6})\b/g) || [];
+      var i;
+      for(i = 0; i < near.length; i++){
+        if(/\d/.test(near[i]) && !PNR_STOP[near[i].toUpperCase()]){ pnr = near[i].toUpperCase(); break; }
+      }
+      if(!pnr) for(i = 0; i < near.length; i++){
+        var u = near[i].toUpperCase();
+        if(u === u.toUpperCase() && !PNR_STOP[u] && !BAD_NAME.test(u) && !CITIES[u]){ pnr = u; break; }
+      }
+    }
+  }
+  /* remove PNR token accidentally captured inside the name */
+  if(pnr && out.name){
+    out.name = out.name.split(/\s+/).filter(function(w){
+      return w.toUpperCase() !== pnr && !/^(Adult|Child|Infant)$/i.test(w);
+    }).join(" ");
+    if(out.name.split(/\s+/).length < 2) out.nameSure = false;
+  }
+  out.pnr = pnr; out.pnrSure = !!pnr;
+
+  /* ---- e-ticket number ---- */
+  out.eticket = firstMatch(flat, [
+    /E-?ticket\s*(?:number|no\.?)?\s*[:\-]?\s*(\d{10,16})\b/i,
+    /Ticket\s*(?:Number|No\.?)\s*[:\-]\s*(\d{10,16})\b/i
+  ]).replace(/[\s-]/g,"");
+
+  /* ---- flight ---- */
+  var codes = Object.keys(AIRLINES).join("|");
+  var fm = flat.match(new RegExp("\\b(" + codes + ")\\s?-?\\s?(\\d{1,4})\\b"));
+  if(fm){
+    out.flight = fm[1] + " " + fm[2];
+    out.airline = AIRLINES[fm[1]] || "";
+  }
+  var airlineName = firstMatch(flat, [/Airline\s*[:\-]\s*([A-Za-z][A-Za-z ]{2,30}?)(?=\s+(?:Flight|Sector|Depart|PNR|$))/i]);
+  if(airlineName && !/\d/.test(airlineName) && !BAD_NAME.test(airlineName)) out.airline = titleCase(airlineName);
+  for(var code in AIRLINES){
+    if(!out.airline && flat.toLowerCase().indexOf(AIRLINES[code].toLowerCase()) >= 0) out.airline = AIRLINES[code];
+  }
+
+  /* ---- sector / route ---- */
+  var sec = flat.match(/\b([A-Z]{3})\s*(?:-|–|—|\/|to|→|>)\s*([A-Z]{3})\b/);
+  if(sec && CITIES[sec[1]] !== undefined || sec && /^[A-Z]{3}$/.test(sec[1])){
+    if(sec && sec[1] !== sec[2] && !/^(THE|AND|FOR|PNR|INR|AED|USD)$/.test(sec[1]) && !/^(THE|AND|FOR|PNR|INR|AED|USD)$/.test(sec[2])){
+      out.from = sec[1]; out.to = sec[2];
+    }
+  }
+  if(!out.from){
+    /* two big airport codes in order of appearance */
+    var found = [], cm, cre = /\b(RKT|SHJ|DXB|AUH|DWC|CCJ|CNN|COK|TRV|DOH|MCT|KWI|BAH|RUH|JED|DMM|MED|SLL|AAN|FJR|BLR|MAA|BOM|DEL|HYD)\b/g;
+    while((cm = cre.exec(flat)) !== null){ if(found.indexOf(cm[1]) < 0) found.push(cm[1]); if(found.length >= 2) break; }
+    if(found.length >= 2){ out.from = found[0]; out.to = found[1]; }
+  }
+  out.fromCity = CITIES[out.from] || "";
+  out.toCity = CITIES[out.to] || "";
+  var cityPair = flat.match(/([A-Z][A-Za-z ]{2,25}?)\s+to\s+([A-Z][A-Za-z ]{2,25}?)(?=\s+(?:Economy|Value|Business|First|\d|$))/);
+  if(cityPair && !BAD_NAME.test(cityPair[1])){
+    if(!out.fromCity) out.fromCity = titleCase(cityPair[1].trim());
+    if(!out.toCity) out.toCity = titleCase(cityPair[2].trim());
+  }
+
+  /* ---- dates & times ---- */
+  var dateRe = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2})/gi;
+  var timeRe = /\b([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\s*(AM|PM|am|pm)?\b/g;
+  var dates = [], dm;
+  while((dm = dateRe.exec(flat)) !== null){
+    var dv = dm[1].replace(/\s+/g," ");
+    var numParts = dv.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if(numParts && (Number(numParts[1]) > 31 || Number(numParts[2]) > 12)) continue;
+    dates.push(dv);
+  }
+  var times = [], tm;
+  while((tm = timeRe.exec(flat)) !== null){
+    var t = tm[1] + ":" + tm[2] + (tm[3] ? " " + tm[3].toUpperCase() : "");
+    if(times.indexOf(t) < 0) times.push(t);
+  }
+  var booking = firstMatch(flat, [new RegExp("Booking Date\\s*[:\\-]?\\s*(" + dateRe.source + ")", "i")]);
+  out.bookingDate = booking || "";
+  var travelDates = dates.filter(function(d){ return d !== booking; });
+  /* labelled departure / arrival first */
+  out.depDate = firstMatch(flat, [new RegExp("(?:Depart(?:ure)?(?:\\s*Date)?(?:\\s*Time)?|Departs?)\\s*[:\\-]?\\s*(" + dateRe.source + ")", "i")]);
+  out.arrDate = firstMatch(flat, [new RegExp("(?:Arriv(?:al|es)?(?:\\s*Date)?(?:\\s*Time)?)\\s*[:\\-]?\\s*(" + dateRe.source + ")", "i")]);
+  if(!out.depDate && travelDates.length) out.depDate = travelDates[0];
+  if(!out.arrDate && travelDates.length > 1) out.arrDate = travelDates[1];
+  if(!out.arrDate) out.arrDate = out.depDate;
+  if(times.length) out.depTime = times[0];
+  if(times.length > 1) out.arrTime = times[1];
+
+  /* ---- baggage ---- */
+  out.checked = firstMatch(flat, [
+    /Checked Baggage\s*[:\-]?\s*(\d+(?:\.\d+)?\s*[Kk]g(?:\s+Total in \d+ Pieces)?)/,
+    /(\d+(?:\.\d+)?\s*[Kk]g)\s*(?:check-?in|checked)/i,
+    /Baggage\s*[:\-]?\s*(\d+(?:\.\d+)?\s*[Kk]g)/i,
+    /Check-?in(?:\s*Baggage)?\s*[:\-]\s*(\d+(?:\.\d+)?\s*[Kk]g)/i
+  ]);
+  out.hand = firstMatch(flat, [
+    /Hand Baggage\s*[:\-]?\s*(\d+(?:\.\d+)?\s*[Kk]g)/i,
+    /Cabin(?:\s*Baggage)?\s*[:\-]?\s*(\d+(?:\.\d+)?\s*[Kk]g)/i,
+    /(\d+(?:\.\d+)?\s*[Kk]g)\s*cabin/i
+  ]);
+  if(!out.checked){
+    var bag = flat.match(/Baggage\s*[:\-]?\s*(\d+(?:\.\d+)?\s*[Kk]g)/i);
+    if(bag) out.checked = bag[1];
+  }
+  out.checked = out.checked.replace(/(\d)\s*kg/i,"$1 Kg"); out.hand = out.hand.replace(/(\d)\s*kg/i,"$1 Kg");
+
+  /* ---- terminal / duration ---- */
+  var term = firstMatch(flat, [/Terminal\s*[:\-]?\s*([A-Za-z0-9]{1,4})\b/i]);
+  if(term && !/^(IN|IS|AT|TO)$/i.test(term)) out.terminal = "Terminal " + term.toUpperCase();
+  out.duration = firstMatch(flat, [/\b(\d{1,2}h\s*\d{1,2}m)\b/i, /Duration\s*[:\-]?\s*(\d{1,2}\s*(?:hrs?|hours?)\s*\d{0,2}\s*(?:mins?|minutes?)?)/i]);
+  return out;
+}
+
+function fillTicketFields(d){
+  var map = {t_name:d.name,t_pnr:d.pnr,t_eticket:d.eticket,t_airline:d.airline,t_flight:d.flight,
+    t_from:d.from,t_to:d.to,t_fromCity:d.fromCity,t_toCity:d.toCity,t_depDate:d.depDate,
+    t_depTime:d.depTime,t_arrDate:d.arrDate,t_arrTime:d.arrTime,t_hand:d.hand,t_checked:d.checked,
+    t_terminal:d.terminal,t_duration:d.duration};
+  for(var id in map){ if(map[id]) $(id).value = map[id]; }
+  if(d.bookingDate) $("t_bookingDate").value = d.bookingDate;
+  $("t_name").classList.toggle("uncertain", !d.nameSure);
+  $("t_pnr").classList.toggle("uncertain", !d.pnrSure);
+}
+
+$("uploadBox").addEventListener("click", function(){ $("pdfInput").click(); });
+$("pdfInput").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  if(!file) return;
+  var status = $("parseStatus");
+  if(typeof window.pdfjsLib === "undefined"){
+    status.textContent = "⚠️ PDF reader load aayilla. Internet check cheyth refresh cheyyuka, allenkil details type cheyyuka.";
+    return;
+  }
+  status.textContent = "PDF vaayikkunnu... (" + file.name + ")";
+  file.arrayBuffer().then(function(buf){
+    return window.pdfjsLib.getDocument({data: buf}).promise;
+  }).then(function(pdf){
+    var pages = [];
+    var chain = Promise.resolve();
+    for(var p = 1; p <= pdf.numPages; p++){
+      (function(pageNo){
+        chain = chain.then(function(){ return pdf.getPage(pageNo); })
+          .then(function(page){ return page.getTextContent(); })
+          .then(function(tc){
+            var lines = {}, order = [];
+            tc.items.forEach(function(item){
+              var y = Math.round((item.transform ? item.transform[5] : 0) / 4) * 4;
+              if(!lines[y]){ lines[y] = []; order.push(y); }
+              lines[y].push({x: item.transform ? item.transform[4] : 0, s: item.str});
+            });
+            order.sort(function(a,b){ return b - a; });
+            var pageText = order.map(function(y){
+              return lines[y].sort(function(a,b){ return a.x - b.x; })
+                .map(function(i){ return i.s; }).join(" ");
+            }).join("\n");
+            pages.push(pageText);
+          });
+      })(p);
+    }
+    return chain.then(function(){ return pages.join("\n"); });
+  }).then(function(text){
+    var d = parseTicketText(text);
+    fillTicketFields(d);
+    status.textContent = "✅ PDF vaayichu. " +
+      (d.name ? "Name: " + d.name + ". " : "Name kittiyilla — type cheyyuka. ") +
+      (d.pnr ? "PNR: " + d.pnr + ". " : "PNR kittiyilla — type cheyyuka. ") +
+      "Ellam check cheyth amount kodukkuka.";
+  }).catch(function(err){
+    status.textContent = "⚠️ PDF vaayikkan pattiyilla (" + (err && err.message ? err.message : err) + "). Details type cheyyuka.";
+  });
+});
+["t_name","t_pnr"].forEach(function(id){
+  $(id).addEventListener("input", function(){ this.classList.remove("uncertain"); });
+});
+
+/* ================= logo / QR / font helpers ================= */
+var logoDataURL = null, logoPromise = null;
+function loadLogo(){
+  if(logoDataURL) return Promise.resolve(logoDataURL);
+  if(logoPromise) return logoPromise;
+  logoPromise = new Promise(function(resolve){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var c = document.createElement("canvas");
+        var scale = Math.min(1, 420 / img.naturalWidth);
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        logoDataURL = c.toDataURL("image/png");
+      }catch(e){ logoDataURL = null; }
+      resolve(logoDataURL);
+    };
+    img.onerror = function(){ resolve(null); };
+    img.src = "logo.png";
+  });
+  return logoPromise;
+}
+function qrDataURL(text, size){
+  size = size || 400;
+  if(typeof window.QRCode === "undefined") return null;
+  try{
+    var div = document.createElement("div");
+    div.style.cssText = "position:absolute;left:-9999px;top:-9999px";
+    document.body.appendChild(div);
+    new window.QRCode(div, {text: text, width: size, height: size,
+      correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : undefined});
+    var canvas = div.querySelector("canvas");
+    var img = div.querySelector("img");
+    var url = canvas ? canvas.toDataURL("image/png") : (img ? img.src : null);
+    document.body.removeChild(div);
+    return url;
+  }catch(e){ return null; }
+}
+/* Rupee-capable font (Noto Sans) fetched once; falls back to Helvetica + "Rs" */
+var fontCache = null, fontPromise = null;
+function fetchFontB64(url){
+  return fetch(url).then(function(r){
+    if(!r.ok) throw new Error("font " + r.status);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    var bytes = new Uint8Array(buf), bin = "", CH = 32768;
+    for(var i = 0; i < bytes.length; i += CH)
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(bin);
+  });
+}
+function loadFonts(){
+  if(fontCache) return Promise.resolve(fontCache);
+  if(fontPromise) return fontPromise;
+  var timeout = new Promise(function(res){ setTimeout(function(){ res(null); }, 6000); });
+  fontPromise = Promise.race([
+    Promise.all([
+      fetchFontB64("https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyD9A99d.ttf"),
+      fetchFontB64("https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyAaBN9d.ttf")])
+      .then(function(f){ return {regular: f[0], bold: f[1]}; })
+      .catch(function(){ return null; }),
+    timeout
+  ]).then(function(f){ fontCache = f; return f; });
+  return fontPromise;
+}
+function newPDF(){
+  return Promise.all([loadLogo(), loadFonts()]).then(function(res){
+    if(!(window.jspdf && window.jspdf.jsPDF))
+      throw new Error("PDF maker load aayilla. Internet check cheyth refresh cheyyuka.");
+    var doc = new window.jspdf.jsPDF({unit: "mm", format: "a4", orientation: "portrait", compress: true});
+    var fontName = "helvetica";
+    if(res[1]){
+      try{
+        doc.addFileToVFS("NotoSans-Regular.ttf", res[1].regular);
+        doc.addFont("NotoSans-Regular.ttf", "NotoSans", "normal");
+        doc.addFileToVFS("NotoSans-Bold.ttf", res[1].bold);
+        doc.addFont("NotoSans-Bold.ttf", "NotoSans", "bold");
+        fontName = "NotoSans";
+      }catch(e){ fontName = "helvetica"; }
+    }
+    doc._font = fontName; doc._logo = res[0];
+    return doc;
+  });
+}
+function pdfMoney(doc, n, cur){
+  if(cur === "AED") return "AED " + fmtNum(n);
+  return (doc._font === "NotoSans" ? "₹" : "Rs ") + fmtNum(n);
+}
+function setF(doc, size, bold, color){
+  doc.setFont(doc._font, bold ? "bold" : "normal");
+  doc.setFontSize(size);
+  var c = color || DARK; doc.setTextColor(c[0], c[1], c[2]);
+}
+function drawLogo(doc, x, y, w){
+  if(doc._logo){ try{ doc.addImage(doc._logo, "PNG", x, y, w, w * 368 / 746); return; }catch(e){} }
+  setF(doc, 20, true, BLUE); doc.text("Traviqo", x, y + 8);
+  setF(doc, 16, false, GREEN); doc.text("Global", x + 2, y + 15);
+}
+function bottomBand(doc, rightText){
+  doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]); doc.rect(0, 287, 150, 10, "F");
+  doc.setFillColor(GREEN[0], GREEN[1], GREEN[2]); doc.rect(150, 287, 60, 10, "F");
+  setF(doc, 10, true, [255,255,255]);
+  doc.text("Traviqo Global - Travels and Documentation", 12, 293.5);
+  if(rightText) doc.text(rightText, 198, 293.5, {align: "right"});
+}
+function drawBarcode(doc, seed, x, y, w, h){
+  var s = String(seed || "TRAVIQO"), cx = x;
+  doc.setFillColor(0,0,0);
+  var i = 0;
+  while(cx < x + w - 1){
+    var code = s.charCodeAt(i % s.length) + i * 7;
+    var bw = 0.4 + (code % 4) * 0.35;
+    if(code % 3 !== 0) doc.rect(cx, y, bw, h, "F");
+    cx += bw + 0.35 + (code % 3) * 0.25;
+    i++;
+  }
+}
+
+/* ================= INVOICE PDF (Bill Model 3) ================= */
+function buildInvoicePDF(bill){
+  return newPDF().then(function(doc){
+    drawLogo(doc, 15, 12, 42);
+    setF(doc, 22, true, DARK); doc.text("INVOICE", 195, 24, {align: "right"});
+    doc.setFillColor(GREEN[0], GREEN[1], GREEN[2]); doc.rect(15, 36, 180, 1.1, "F");
+    setF(doc, 10.5, true, DARK);
+    doc.text("Traviqo Global — Travels and Documentation", 15, 44);
+    setF(doc, 10, false, GREY);
+    doc.text(ADDRESS, 15, 50);
+    doc.text("WhatsApp: " + WHATSAPP_DISPLAY + "  •  Email: " + EMAIL, 15, 56);
+    setF(doc, 10.5, false, DARK);
+    doc.text("Invoice No: " + bill.invoiceNo, 195, 44, {align: "right"});
+    doc.text("Date: " + bill.dateText, 195, 50, {align: "right"});
+    setF(doc, 11, true, GREY); doc.text("Bill To:", 15, 68);
+    setF(doc, 12, true, DARK); doc.text(bill.customer || "-", 38, 68);
+    if(bill.phone){ setF(doc, 10, false, GREY); doc.text(bill.phone, 38, 74); }
+
+    var y = 84;
+    doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]);
+    doc.roundedRect(15, y, 180, 10, 1.5, 1.5, "F");
+    setF(doc, 11, true, [255,255,255]);
+    doc.text("Description", 20, y + 6.8);
+    doc.text("Amount", 190, y + 6.8, {align: "right"});
+    y += 10;
+    function row(main, detail, amount, boldMain){
+      doc.setFillColor(238, 245, 250); doc.rect(15, y, 180, detail ? 15 : 10, "F");
+      setF(doc, 11.5, boldMain !== false, DARK);
+      doc.text(main, 20, y + 6.8);
+      doc.text(pdfMoney(doc, amount, bill.currency), 190, y + 6.8, {align: "right"});
+      if(detail){ setF(doc, 9.5, false, GREY); doc.text(detail, 20, y + 12.5); }
+      y += detail ? 15 : 10;
+    }
+    row(bill.description || bill.service || "Service", bill.detail || "", bill.amount);
+    if(bill.serviceCharge > 0) row("Service Charge", "", bill.serviceCharge, false);
+    doc.setDrawColor(BLUE[0], BLUE[1], BLUE[2]); doc.setLineWidth(0.6);
+    doc.line(125, y + 3, 195, y + 3);
+    setF(doc, 13, true, DARK);
+    doc.text("Total", 130, y + 11);
+    doc.text(pdfMoney(doc, bill.total, bill.currency), 190, y + 11, {align: "right"});
+    y += 20;
+
+    if(bill.currency === "INR"){
+      var qr = qrDataURL(upiLink(bill.total), 420);
+      if(qr){
+        try{ doc.addImage(qr, "PNG", 18, y, 34, 34); }catch(e){}
+        setF(doc, 10.5, true, DARK); doc.text("Scan to Pay", 35, y + 40, {align: "center"});
+        setF(doc, 10, false, GREY);
+        doc.text(pdfMoney(doc, bill.total, "INR"), 35, y + 45.5, {align: "center"});
+        setF(doc, 10.5, false, GREY);
+        doc.text("Payment: Scan the QR code to pay.", 62, y + 14);
+      }
+    } else {
+      setF(doc, 10.5, false, GREY);
+      doc.text("Payment: Please contact us on WhatsApp " + WHATSAPP_DISPLAY + ".", 15, y + 8);
+    }
+    setF(doc, 11.5, true, BLUE);
+    doc.text("Thank you for choosing Traviqo Global!", 105, 272, {align: "center"});
+    setF(doc, 9.5, false, GREY);
+    doc.text("WhatsApp " + WHATSAPP_DISPLAY + "  •  " + EMAIL + "  •  " + ADDRESS, 105, 279, {align: "center"});
+    bottomBand(doc, "");
+    return doc.output("blob");
+  });
+}
+
+/* ================= TICKET PDF ================= */
+function buildTicketPDF(bill){
+  var t = bill.ticket || {};
+  return newPDF().then(function(doc){
+    drawLogo(doc, 15, 10, 40);
+    drawBarcode(doc, t.pnr || bill.invoiceNo, 152, 10, 43, 13);
+    setF(doc, 7.5, false, GREY);
+    doc.text("Scan this barcode at self check-in", 195, 27, {align: "right"});
+
+    var nameParts = String(t.name || bill.customer || "").trim().split(/\s+/);
+    var firstName = nameParts.slice(0, -1).join(" ") || nameParts[0] || "";
+    var lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "";
+
+    setF(doc, 19, true, BLUE);
+    doc.text(t.name || bill.customer || "-", 15, 42);
+    /* reservation box */
+    doc.setFillColor(238, 245, 250); doc.roundedRect(140, 33, 55, 20, 2, 2, "F");
+    setF(doc, 9.5, false, GREY);
+    doc.text("Reservation Number", 167.5, 40, {align: "center"});
+    setF(doc, 19, true, DARK);
+    doc.text(t.pnr || "-", 167.5, 49.5, {align: "center"});
+
+    setF(doc, 10.5, false, GREY);
+    if(t.eticket){ doc.text("E-ticket number", 15, 50); setF(doc, 10.5, false, DARK); doc.text(t.eticket, 52, 50); setF(doc, 10.5, false, GREY); }
+    doc.text("Booking Date", 15, 57);
+    setF(doc, 10.5, false, DARK); doc.text(t.bookingDate || bill.dateText, 52, 57);
+
+    var y = 68;
+    setF(doc, 13, true, DARK);
+    doc.text("Contact Information for this Reservation", 15, y); y += 8;
+    var contact = [["First Name", firstName], ["Last Name", lastName],
+                   ["Contact Email", EMAIL], ["Contact Mobile", WHATSAPP_DISPLAY]];
+    contact.forEach(function(r){
+      if(!r[1]) return;
+      setF(doc, 10.5, false, GREY); doc.text(r[0], 15, y);
+      setF(doc, 10.5, false, DARK); doc.text(r[1], 52, y);
+      y += 6.5;
+    });
+
+    y += 4;
+    setF(doc, 13, true, DARK); doc.text("Travel Itinerary", 15, y); y += 4;
+    doc.setFillColor(232, 238, 242); doc.rect(15, y, 180, 10, "F");
+    setF(doc, 11, true, DARK);
+    var fromCity = t.fromCity || CITIES[t.from] || t.from || "";
+    var toCity = t.toCity || CITIES[t.to] || t.to || "";
+    doc.text((fromCity + " to " + toCity).toUpperCase().slice(0, 52), 19, y + 6.8);
+    setF(doc, 10.5, false, GREY); doc.text("Economy", 191, y + 6.8, {align: "right"});
+    y += 10;
+    doc.setDrawColor(200, 214, 224); doc.setLineWidth(0.3); doc.rect(15, y, 180, 34);
+    setF(doc, 11, true, DARK);
+    doc.text(t.airline || "", 19, y + 8);
+    setF(doc, 11, true, DARK); doc.text(t.flight || "", 19, y + 15);
+    setF(doc, 9.5, false, GREY); doc.text("Economy", 19, y + 21);
+    if(t.duration){ setF(doc, 9.5, false, GREY); doc.text(t.duration, 122, y + 8, {align: "center"}); }
+    setF(doc, 22, true, DARK);
+    doc.text(t.from || "---", 58, y + 15);
+    doc.text(t.to || "---", 164, y + 15);
+    /* dashed route with plane */
+    doc.setDrawColor(150, 175, 192); doc.setLineWidth(0.4);
+    if(doc.setLineDashPattern) doc.setLineDashPattern([1.6, 1.6], 0);
+    doc.line(82, y + 12, 162, y + 12);
+    if(doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+    doc.circle(80, y + 12, 1.6); doc.circle(164, y + 12, 1.6);
+    doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]);
+    doc.triangle(118, y + 12, 124, y + 9.5, 124, y + 14.5, "F");
+    setF(doc, 10, false, GREY);
+    doc.text(fromCity + (t.terminal ? " - " + t.terminal : ""), 58, y + 22);
+    doc.text(toCity, 164, y + 22);
+    setF(doc, 10.5, true, DARK);
+    doc.text(((t.depDate || "") + "  " + (t.depTime || "")).trim(), 58, y + 29);
+    doc.text(((t.arrDate || "") + "  " + (t.arrTime || "")).trim(), 164, y + 29);
+    y += 42;
+
+    setF(doc, 13, true, DARK); doc.text("Extras", 15, y); y += 4;
+    var extras = [["Sector", (t.from || "") + "/" + (t.to || "")]];
+    if(t.hand) extras.push(["Hand Baggage", t.hand]);
+    if(t.checked) extras.push(["Checked Baggage", t.checked]);
+    extras.forEach(function(r){
+      doc.setDrawColor(200, 214, 224); doc.rect(15, y, 180, 10);
+      setF(doc, 10.5, false, DARK); doc.text(r[0], 19, y + 6.8);
+      setF(doc, 10.5, true, DARK); doc.text(r[1], 191, y + 6.8, {align: "right"});
+      y += 10;
+    });
+
+    y += 8;
+    setF(doc, 13, true, DARK); doc.text("Important Information", 15, y); y += 8;
+    var info = [["Customer Support", "WhatsApp " + WHATSAPP_DISPLAY], ["Email", EMAIL]];
+    info.forEach(function(r){
+      setF(doc, 10.5, false, GREY); doc.text(r[0], 15, y);
+      setF(doc, 10.5, false, DARK); doc.text(r[1], 52, y);
+      y += 6.5;
+    });
+    var waQr = qrDataURL(WHATSAPP_LINK, 360);
+    if(waQr){
+      try{ doc.addImage(waQr, "PNG", 158, y - 22, 30, 30); }catch(e){}
+      setF(doc, 8.5, false, GREY);
+      doc.text("Scan here for", 153, y - 8, {align: "right"});
+      doc.text("WhatsApp support", 153, y - 3.5, {align: "right"});
+    }
+    setF(doc, 9.5, false, GREY);
+    doc.text(ADDRESS + "  •  WhatsApp " + WHATSAPP_DISPLAY + "  •  " + EMAIL, 105, 279, {align: "center"});
+    bottomBand(doc, "Page 1/1");
+    return doc.output("blob");
+  });
+}
+
+/* ================= share / download / copy ================= */
+function downloadBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return copyFallback(text); });
+  return Promise.resolve(copyFallback(text));
+}
+function copyFallback(text){
+  try{
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta); return true;
+  }catch(e){ return false; }
+}
+function shareFile(blob, filename, text){
+  var file;
+  try{ file = new File([blob], filename, {type: blob.type || "application/pdf"}); }
+  catch(e){ file = null; }
+  if(file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
+    return navigator.share({files: [file], text: text}).then(function(){ return "shared"; })
+      .catch(function(err){
+        if(err && err.name === "AbortError") return "cancelled";
+        return shareFallback(blob, filename, text);
+      });
+  }
+  return shareFallback(blob, filename, text);
+}
+function shareFallback(blob, filename, text){
+  downloadBlob(blob, filename);
+  return copyText(text).then(function(){
+    alert("PDF download aayi, typing copy aayi.\nWhatsApp-il PDF attach cheyth, typing paste cheyyuka.");
+    return "fallback";
+  });
+}
+function withBusy(btn, fn){
+  var old = btn.textContent; btn.disabled = true; btn.textContent = "Ready aakkunnu...";
+  return Promise.resolve().then(fn).catch(function(err){
+    alert("⚠️ " + (err && err.message ? err.message : err));
+  }).then(function(){ btn.disabled = false; btn.textContent = old; });
+}
+
+/* ================= typing texts ================= */
+function invoiceTyping(bill){
+  var lines = ["Invoice " + bill.invoiceNo, "Passenger: " + (bill.customer || "-")];
+  if(bill.type === "ticket" && bill.ticket)
+    lines.push("Sector: " + bill.ticket.from + " to " + bill.ticket.to);
+  else
+    lines.push("Service: " + (bill.service || bill.description || "-"));
+  lines.push("Total: " + fmtMoney(bill.total, bill.currency));
+  return lines.join("\n");
+}
+function ticketTyping(bill){
+  var t = bill.ticket || {};
+  var lines = ["E-Ticket - " + (t.name || bill.customer || "-")];
+  if(t.pnr) lines.push("PNR: " + t.pnr);
+  var fl = ((t.airline || "") + " " + (t.flight || "")).trim();
+  if(fl) lines.push("Flight: " + fl);
+  lines.push("Sector: " + (t.from || "") + " to " + (t.to || ""));
+  var dep = ((t.depDate || "") + (t.depTime ? ", " + t.depTime : "")).trim();
+  if(dep) lines.push("Departure: " + dep);
+  var bag = t.checked || t.hand;
+  if(bag) lines.push("Baggage: " + bag);
+  return lines.join("\n");
+}
+function invoiceFilename(bill){ return "Traviqo-Invoice-" + bill.invoiceNo + ".pdf"; }
+function ticketFilename(bill){
+  var pnr = bill.ticket && bill.ticket.pnr ? "-" + bill.ticket.pnr : "";
+  return "Traviqo-Ticket" + pnr + ".pdf";
+}
+
+/* share section HTML (invoice first, then ticket) */
+function renderShareSection(containerId, bill){
+  var isTicket = bill.type === "ticket";
+  var html =
+    '<div class="share-step"><h3>1. Invoice Ayakkuka</h3>' +
+    '<button class="btn-green" data-act="share-invoice">1. Invoice Ayakkuka (WhatsApp)</button>' +
+    '<label>Invoice Typing</label><textarea class="typing" readonly data-typing="invoice">' + esc(invoiceTyping(bill)) + '</textarea>' +
+    '<div class="row mt"><button class="btn-outline btn-small" data-act="dl-invoice">Download Invoice PDF</button>' +
+    '<button class="btn-grey btn-small" data-act="copy-invoice">Copy Typing</button></div></div>';
+  if(isTicket){
+    html +=
+    '<div class="share-step"><h3>2. Ticket Ayakkuka</h3>' +
+    '<button class="btn-blue" data-act="share-ticket">2. Ticket Ayakkuka (WhatsApp)</button>' +
+    '<label>Ticket Typing</label><textarea class="typing" readonly data-typing="ticket">' + esc(ticketTyping(bill)) + '</textarea>' +
+    '<div class="row mt"><button class="btn-outline btn-small" data-act="dl-ticket">Download Ticket PDF</button>' +
+    '<button class="btn-grey btn-small" data-act="copy-ticket">Copy Typing</button></div></div>';
+  }
+  var box = $(containerId);
+  box.innerHTML = html;
+  box.querySelectorAll("button[data-act]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var act = btn.getAttribute("data-act");
+      if(act === "copy-invoice") copyText(invoiceTyping(bill)).then(function(){ btn.textContent = "Copied ✓"; });
+      else if(act === "copy-ticket") copyText(ticketTyping(bill)).then(function(){ btn.textContent = "Copied ✓"; });
+      else if(act === "share-invoice") withBusy(btn, function(){
+        return buildInvoicePDF(bill).then(function(b){ return shareFile(b, invoiceFilename(bill), invoiceTyping(bill)); });
+      });
+      else if(act === "dl-invoice") withBusy(btn, function(){
+        return buildInvoicePDF(bill).then(function(b){ downloadBlob(b, invoiceFilename(bill)); });
+      });
+      else if(act === "share-ticket") withBusy(btn, function(){
+        return buildTicketPDF(bill).then(function(b){ return shareFile(b, ticketFilename(bill), ticketTyping(bill)); });
+      });
+      else if(act === "dl-ticket") withBusy(btn, function(){
+        return buildTicketPDF(bill).then(function(b){ downloadBlob(b, ticketFilename(bill)); });
+      });
+    });
+  });
+  box.scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+/* ================= totals ================= */
+function bindTotal(amountId, serviceId, currencyId, totalId, warnId){
+  function update(){
+    var total = num(amountId) + num(serviceId);
+    $(totalId).textContent = fmtMoney(total, $(currencyId).value);
+    $(warnId).style.display = total <= 0 ? "block" : "none";
+    return total;
+  }
+  [amountId, serviceId, currencyId].forEach(function(id){
+    $(id).addEventListener("input", update); $(id).addEventListener("change", update);
+  });
+  update();
+  return update;
+}
+var ticketTotal = bindTotal("t_amount", "t_service", "t_currency", "t_total", "t_warn");
+var serviceTotal = bindTotal("s_amount", "s_serviceCharge", "s_currency", "s_total", "s_warn");
+
+/* ================= generate: ticket ================= */
+$("t_generate").addEventListener("click", function(){
+  var total = ticketTotal();
+  if(total <= 0){ alert("⚠️ Total zero aanu. Amount kodukkuka."); $("t_amount").focus(); return; }
+  if(!val("t_name")){ alert("⚠️ Passenger name kodukkuka."); $("t_name").focus(); return; }
+  var t = {name: val("t_name"), pnr: val("t_pnr").toUpperCase(), eticket: val("t_eticket"),
+    airline: val("t_airline"), flight: val("t_flight").toUpperCase(),
+    from: val("t_from").toUpperCase(), to: val("t_to").toUpperCase(),
+    fromCity: val("t_fromCity"), toCity: val("t_toCity"),
+    depDate: val("t_depDate"), depTime: val("t_depTime"),
+    arrDate: val("t_arrDate"), arrTime: val("t_arrTime"),
+    hand: val("t_hand"), checked: val("t_checked"),
+    terminal: val("t_terminal"), duration: val("t_duration"),
+    bookingDate: val("t_bookingDate") || todayText()};
+  var bill = {id: "b" + Date.now(), invoiceNo: nextInvoiceNo(), type: "ticket",
+    dateText: todayText(), dateISO: new Date().toISOString(),
+    customer: t.name, phone: "", service: "Flight Ticket",
+    description: "Flight Ticket " + t.from + " to " + t.to,
+    detail: ((t.airline + " " + t.flight).trim() + (t.depDate ? " • " + t.depDate : "")).trim(),
+    amount: num("t_amount"), serviceCharge: num("t_service"),
+    total: total, currency: $("t_currency").value, paid: false, ticket: t};
+  saveBill(bill);
+  var done = $("t_done");
+  done.style.display = "block";
+  done.textContent = "✅ Invoice " + bill.invoiceNo + " ready. Total " + fmtMoney(total, bill.currency) +
+    ". Aadhyam Invoice, pinne Ticket ayakkuka.";
+  renderShareSection("t_share", bill);
+});
+
+/* ================= generate: services ================= */
+$("s_generate").addEventListener("click", function(){
+  var total = serviceTotal();
+  if(total <= 0){ alert("⚠️ Total zero aanu. Amount kodukkuka."); $("s_amount").focus(); return; }
+  if(!val("s_name")){ alert("⚠️ Customer name kodukkuka."); $("s_name").focus(); return; }
+  var service = $("s_service").value, desc = val("s_desc");
+  var bill = {id: "b" + Date.now(), invoiceNo: nextInvoiceNo(), type: "service",
+    dateText: todayText(), dateISO: new Date().toISOString(),
+    customer: val("s_name"), phone: val("s_phone"), service: service,
+    description: desc ? service + " - " + desc : service, detail: "",
+    amount: num("s_amount"), serviceCharge: num("s_serviceCharge"),
+    total: total, currency: $("s_currency").value, paid: false, ticket: null};
+  saveBill(bill);
+  var done = $("s_done");
+  done.style.display = "block";
+  done.textContent = "✅ Invoice " + bill.invoiceNo + " ready. Total " + fmtMoney(total, bill.currency) + ".";
+  renderShareSection("s_share", bill);
+});
+
+/* ================= UPI QR tab ================= */
+var upiBlob = null, upiAmount = 0;
+$("u_generate").addEventListener("click", function(){
+  upiAmount = num("u_amount");
+  if(upiAmount <= 0){ $("u_warn").style.display = "block"; return; }
+  $("u_warn").style.display = "none";
+  var note = val("u_note");
+  var qr = qrDataURL(upiLink(upiAmount), 640);
+  if(!qr){ alert("⚠️ QR code undakkan pattiyilla. Internet check cheyth refresh cheyyuka."); return; }
+  loadLogo().then(function(logo){
+    var c = $("upiCanvas"), ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#0478b6"; ctx.fillRect(0, 0, c.width, 14);
+    ctx.fillStyle = "#70c047"; ctx.fillRect(0, c.height - 16, c.width, 16);
+    function drawRest(){
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#12303f"; ctx.font = "bold 52px -apple-system, Helvetica, Arial, sans-serif";
+      ctx.fillText("Scan to Pay", 450, 330);
+      ctx.fillStyle = "#0478b6"; ctx.font = "bold 76px -apple-system, Helvetica, Arial, sans-serif";
+      ctx.fillText("₹" + fmtNum(upiAmount), 450, 425);
+      if(note){ ctx.fillStyle = "#5b7180"; ctx.font = "36px -apple-system, Helvetica, Arial, sans-serif";
+        ctx.fillText(note, 450, 480); }
+      var qrImg = new Image();
+      qrImg.onload = function(){
+        ctx.drawImage(qrImg, 170, 520, 560, 560);
+        ctx.fillStyle = "#12303f"; ctx.font = "bold 38px -apple-system, Helvetica, Arial, sans-serif";
+        ctx.fillText("Traviqo Global", 450, 1150);
+        ctx.fillStyle = "#5b7180"; ctx.font = "34px -apple-system, Helvetica, Arial, sans-serif";
+        ctx.fillText("WhatsApp " + WHATSAPP_DISPLAY, 450, 1200);
+        c.toBlob(function(b){ upiBlob = b; }, "image/png");
+        $("u_text").value = "Traviqo Global\nAmount: ₹" + fmtNum(upiAmount) +
+          "\nPlease scan the QR code to pay.";
+        $("u_result").style.display = "block";
+        $("u_result").scrollIntoView({behavior: "smooth"});
+      };
+      qrImg.src = qr;
+    }
+    if(logo){
+      var li = new Image();
+      li.onload = function(){ ctx.drawImage(li, 290, 40, 320, 320 * 368 / 746); drawRest(); };
+      li.onerror = drawRest;
+      li.src = logo;
+    } else drawRest();
+  });
+});
+$("u_share").addEventListener("click", function(){
+  var btn = this;
+  if(!upiBlob){ alert("Aadhyam QR generate cheyyuka."); return; }
+  withBusy(btn, function(){
+    return shareFile(upiBlob, "Traviqo-UPI-QR-" + upiAmount + ".png", $("u_text").value);
+  });
+});
+$("u_download").addEventListener("click", function(){
+  if(!upiBlob){ alert("Aadhyam QR generate cheyyuka."); return; }
+  downloadBlob(upiBlob, "Traviqo-UPI-QR-" + upiAmount + ".png");
+});
+$("u_copy").addEventListener("click", function(){
+  var btn = this;
+  copyText($("u_text").value).then(function(){ btn.textContent = "Copied ✓"; });
+});
+
+/* ================= history ================= */
+function renderHistory(){
+  var bills = getBills();
+  var q = val("h_search").toLowerCase();
+  var sums = {INR: {billed:0, paid:0}, AED: {billed:0, paid:0}};
+  bills.forEach(function(b){
+    if(!sums[b.currency]) sums[b.currency] = {billed:0, paid:0};
+    sums[b.currency].billed += b.total || 0;
+    if(b.paid) sums[b.currency].paid += b.total || 0;
+  });
+  var thtml = "";
+  ["INR","AED"].forEach(function(cur){
+    var s = sums[cur];
+    if(!s.billed) return;
+    thtml += '<div class="hint" style="font-weight:700;color:var(--dark)">' + cur + '</div>' +
+      '<div class="totals">' +
+      '<div class="t"><span>BILLED</span><b>' + fmtMoney(s.billed, cur) + '</b></div>' +
+      '<div class="t"><span>PAID</span><b>' + fmtMoney(s.paid, cur) + '</b></div>' +
+      '<div class="t"><span>PENDING</span><b>' + fmtMoney(s.billed - s.paid, cur) + '</b></div></div>';
+  });
+  $("histTotals").innerHTML = thtml || '<div class="hint">Bills onnum illa.</div>';
+
+  var list = bills.filter(function(b){
+    if(!q) return true;
+    var hay = (b.invoiceNo + " " + b.customer + " " + (b.service||"") + " " +
+      (b.description||"") + " " + (b.ticket ? b.ticket.from + " " + b.ticket.to + " " + b.ticket.pnr : "")).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+  if(!list.length){
+    $("histList").innerHTML = '<div class="hint">' + (bills.length ? "Search result illa." : "Bill history empty aanu.") + '</div>';
+    return;
+  }
+  $("histList").innerHTML = list.map(function(b){
+    var what = b.type === "ticket" && b.ticket
+      ? "Flight Ticket " + b.ticket.from + " to " + b.ticket.to + (b.ticket.pnr ? " • PNR " + b.ticket.pnr : "")
+      : (b.description || b.service || "Service");
+    return '<div class="hist-item" data-id="' + esc(b.id) + '">' +
+      '<div class="top"><span>' + esc(b.invoiceNo) + '</span><span>' + fmtMoney(b.total, b.currency) + '</span></div>' +
+      '<div class="meta">' + esc(b.customer) + '<br>' + esc(what) + '<br>' + esc(b.dateText) +
+      ' • <span class="' + (b.paid ? "paid" : "unpaid") + '">' + (b.paid ? "Paid ✓" : "Unpaid") + '</span></div>' +
+      '<div class="hist-btns">' +
+      '<button class="btn-green btn-small" data-h="invoice">Invoice</button>' +
+      (b.type === "ticket" ? '<button class="btn-blue btn-small" data-h="ticket">Ticket</button>' : '') +
+      '<button class="btn-outline btn-small" data-h="paid">' + (b.paid ? "Unpaid Aakku" : "Paid Aakku") + '</button>' +
+      '<button class="btn-grey btn-small" data-h="delete">Delete</button>' +
+      '</div></div>';
+  }).join("");
+  $("histList").querySelectorAll(".hist-item").forEach(function(item){
+    var id = item.getAttribute("data-id");
+    var bill = null;
+    bills.forEach(function(b){ if(b.id === id) bill = b; });
+    item.querySelectorAll("button[data-h]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var act = btn.getAttribute("data-h");
+        if(act === "paid"){ updateBill(id, {paid: !bill.paid}); renderHistory(); }
+        else if(act === "delete"){
+          if(confirm(bill.invoiceNo + " delete cheyyano?")){
+            lsSet(LS_BILLS, getBills().filter(function(b){ return b.id !== id; }));
+            renderHistory();
+          }
+        }
+        else if(act === "invoice") withBusy(btn, function(){
+          return buildInvoicePDF(bill).then(function(bl){ return shareFile(bl, invoiceFilename(bill), invoiceTyping(bill)); });
+        });
+        else if(act === "ticket") withBusy(btn, function(){
+          return buildTicketPDF(bill).then(function(bl){ return shareFile(bl, ticketFilename(bill), ticketTyping(bill)); });
+        });
+      });
+    });
+  });
+}
+$("h_search").addEventListener("input", renderHistory);
+
+/* ================= init ================= */
+$("t_bookingDate").value = todayText();
+checkLibs();
+loadLogo();
+window.TraviqoBilling = {parseTicketText: parseTicketText, buildInvoicePDF: buildInvoicePDF,
+  buildTicketPDF: buildTicketPDF, invoiceTyping: invoiceTyping, ticketTyping: ticketTyping,
+  upiLink: upiLink, qrDataURL: qrDataURL};
+</script>
+</body>
+</html>
