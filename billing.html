@@ -644,9 +644,17 @@ function setF(doc, size, bold, color){
   var c = color || DARK; doc.setTextColor(c[0], c[1], c[2]);
 }
 function drawLogo(doc, x, y, w){
-  if(doc._logo){ try{ doc.addImage(doc._logo, "PNG", x, y, w, w * 368 / 746); return; }catch(e){} }
-  setF(doc, 20, true, BLUE); doc.text("Traviqo", x, y + 8);
-  setF(doc, 16, false, GREEN); doc.text("Global", x + 2, y + 15);
+  /* Clean one-line wordmark: Traviqo (blue) Global (green), same size/baseline.
+     The logo.png image has "Global" indented under "Traviqo", which looks misaligned. */
+  var size = 21;
+  setF(doc, size, true, BLUE);
+  var w1 = doc.getTextWidth("Traviqo ");
+  var w2 = doc.getTextWidth("Global");
+  if(w1 + w2 > w){ size = Math.floor(size * w / (w1 + w2)); setF(doc, size, true, BLUE); w1 = doc.getTextWidth("Traviqo "); }
+  var base = y + size * 0.42;
+  doc.text("Traviqo", x, base);
+  setF(doc, size, true, GREEN);
+  doc.text("Global", x + w1, base);
 }
 function bottomBand(doc, rightText){
   doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]); doc.rect(0, 287, 150, 10, "F");
@@ -671,7 +679,7 @@ function drawBarcode(doc, seed, x, y, w, h){
 /* ================= INVOICE PDF (Bill Model 3) ================= */
 function buildInvoicePDF(bill){
   return newPDF().then(function(doc){
-    drawLogo(doc, 15, 12, 42);
+    drawLogo(doc, 15, 12, 74);
     setF(doc, 22, true, DARK); doc.text("INVOICE", 195, 24, {align: "right"});
     doc.setFillColor(GREEN[0], GREEN[1], GREEN[2]); doc.rect(15, 36, 180, 1.1, "F");
     setF(doc, 10.5, true, DARK);
@@ -737,7 +745,7 @@ function buildInvoicePDF(bill){
 function buildTicketPDF(bill){
   var t = bill.ticket || {};
   return newPDF().then(function(doc){
-    drawLogo(doc, 15, 10, 40);
+    drawLogo(doc, 15, 10, 74);
     drawBarcode(doc, t.pnr || bill.invoiceNo, 152, 10, 43, 13);
     setF(doc, 7.5, false, GREY);
     doc.text("Scan this barcode at self check-in", 195, 27, {align: "right"});
@@ -789,21 +797,23 @@ function buildTicketPDF(bill){
     if(t.duration){ setF(doc, 9.5, false, GREY); doc.text(t.duration, 122, y + 8, {align: "center"}); }
     setF(doc, 22, true, DARK);
     doc.text(t.from || "---", 58, y + 15);
-    doc.text(t.to || "---", 164, y + 15);
-    /* dashed route with plane */
+    doc.text(t.to || "---", 191, y + 15, {align: "right"});
+    /* dashed route with plane pointing right: departure -> arrival */
     doc.setDrawColor(150, 175, 192); doc.setLineWidth(0.4);
     if(doc.setLineDashPattern) doc.setLineDashPattern([1.6, 1.6], 0);
-    doc.line(82, y + 12, 162, y + 12);
+    doc.line(86, y + 12, 158, y + 12);
     if(doc.setLineDashPattern) doc.setLineDashPattern([], 0);
-    doc.circle(80, y + 12, 1.6); doc.circle(164, y + 12, 1.6);
+    doc.circle(84, y + 12, 1.6); doc.circle(161, y + 12, 1.6);
     doc.setFillColor(BLUE[0], BLUE[1], BLUE[2]);
-    doc.triangle(118, y + 12, 124, y + 9.5, 124, y + 14.5, "F");
+    /* plane/arrow head: apex on the right, pointing toward arrival */
+    doc.triangle(128, y + 12, 119, y + 8.8, 119, y + 15.2, "F");
+    doc.triangle(119, y + 12, 114, y + 9.6, 114, y + 14.4, "F");
     setF(doc, 10, false, GREY);
     doc.text(fromCity + (t.terminal ? " - " + t.terminal : ""), 58, y + 22);
-    doc.text(toCity, 164, y + 22);
+    doc.text(toCity, 191, y + 22, {align: "right"});
     setF(doc, 10.5, true, DARK);
     doc.text(((t.depDate || "") + "  " + (t.depTime || "")).trim(), 58, y + 29);
-    doc.text(((t.arrDate || "") + "  " + (t.arrTime || "")).trim(), 164, y + 29);
+    doc.text(((t.arrDate || "") + "  " + (t.arrTime || "")).trim(), 191, y + 29, {align: "right"});
     y += 42;
 
     setF(doc, 13, true, DARK); doc.text("Extras", 15, y); y += 4;
