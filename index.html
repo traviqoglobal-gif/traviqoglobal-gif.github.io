@@ -272,6 +272,7 @@ contactTitle:"Contact Us",contactSub:"Reach us on WhatsApp, email or Instagram."
 email:"Email",address:"Address",footerLine:"All GCC countries ↔ Kerala",
 okMsg:"Thank you! Your enquiry has been sent. We will contact you soon. You can also send it on WhatsApp using the green button.",
 errMsg:"Sorry, the enquiry could not be sent by email. Please tap the green WhatsApp button to send it directly.",
+slowMsg:"Sending is taking long. Please tap the green WhatsApp button to send your enquiry instantly.",
 reqMsg:"Please fill in your name, phone number and service.",
 waHello:"Hello Traviqo Global, I have an enquiry.",waName:"Name",waPhone:"Phone",waService:"Service",waRoute:"Route",waDate:"Travel Date",waMessage:"Message",back:"Back to Services",tapEnquire:"Tap to enquire →",waDetails:"Details",waReturn:"Return Date"},
 ml:{tagline:"ട്രാവൽസ് ആൻഡ് ഡോക്യുമെന്റേഷൻ",
@@ -290,6 +291,7 @@ contactTitle:"ഞങ്ങളെ ബന്ധപ്പെടൂ",contactSub:"വ
 email:"ഇമെയിൽ",address:"വിലാസം",footerLine:"എല്ലാ ജിസിസി രാജ്യങ്ങളും ↔ കേരളം",
 okMsg:"നന്ദി! നിങ്ങളുടെ അന്വേഷണം അയച്ചു. ഞങ്ങൾ ഉടൻ ബന്ധപ്പെടും. പച്ച ബട്ടൺ ഉപയോഗിച്ച് വാട്സാപ്പിലും അയയ്ക്കാം.",
 errMsg:"ക്ഷമിക്കണം, ഇമെയിൽ വഴി അയയ്ക്കാൻ കഴിഞ്ഞില്ല. പച്ച വാട്സാപ്പ് ബട്ടൺ അമർത്തി നേരിട്ട് അയയ്ക്കൂ.",
+slowMsg:"അയയ്ക്കാൻ സമയം എടുക്കുന്നു. പച്ച വാട്സാപ്പ് ബട്ടൺ അമർത്തി ഉടൻ അയയ്ക്കൂ.",
 reqMsg:"ദയവായി പേര്, ഫോൺ നമ്പർ, സേവനം എന്നിവ പൂരിപ്പിക്കൂ.",
 waHello:"ഹലോ ട്രാവിഖോ ഗ്ലോബൽ, എനിക്ക് ഒരു അന്വേഷണമുണ്ട്.",waName:"പേര്",waPhone:"ഫോൺ",waService:"സേവനം",waRoute:"റൂട്ട്",waDate:"യാത്രാ തീയതി",waMessage:"സന്ദേശം",back:"സേവനങ്ങളിലേക്ക് മടങ്ങൂ",tapEnquire:"അന്വേഷിക്കാൻ അമർത്തൂ →",waDetails:"വിവരങ്ങൾ",waReturn:"മടക്ക തീയതി"}
 };
@@ -446,16 +448,21 @@ $("enquiryForm").addEventListener("submit",function(ev){
   var d=enquiryData(),t=T[lang],status=$("formStatus"),btn=$("submitBtn");
   updateWhatsApp();
   if(!d.name||!d.phone||!d.service){status.className="status err";status.textContent=t.reqMsg;return;}
-  btn.disabled=true;btn.textContent=t.sending;status.className="status";status.textContent="";
-  fetch("https://formsubmit.co/ajax/traviqoglobal@gmail.com",{
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent=t.sending;status.className="status";status.textContent=t.sending;
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):null;
+  fetch("https://api.web3forms.com/submit",{
     method:"POST",
     headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({name:d.name,phone:d.phone,service:d.service,from:d.from,to:d.to,route:d.route,
-      details:d.details,travelDate:d.travelDate,returnDate:d.returnDate,message:d.message,
-      _subject:"New Website Enquiry – Traviqo Global",_template:"table"})
-  }).then(function(r){if(!r.ok)throw new Error("send failed");return r.json();})
-  .then(function(){status.className="status ok";status.textContent=t.okMsg;})
-  .catch(function(){status.className="status err";status.textContent=t.errMsg;})
+    signal:ctrl?ctrl.signal:undefined,
+    body:JSON.stringify({access_key:"c009ec7e-b760-46b7-ab58-c87f849bcec5",
+      subject:"New Website Enquiry – Traviqo Global",from_name:"Traviqo Global Website",
+      name:d.name,phone:d.phone,service:d.service,from:d.from,to:d.to,route:d.route,
+      details:d.details,travelDate:d.travelDate,returnDate:d.returnDate,message:d.message})
+  }).then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error("send failed");return r.json();})
+  .then(function(j){if(!j||j.success!==true)throw new Error("send failed");status.className="status ok";status.textContent=t.okMsg;})
+  .catch(function(e){if(timer)clearTimeout(timer);status.className="status err";status.textContent=(e&&e.name==="AbortError")?t.slowMsg:t.errMsg;})
   .then(function(){btn.disabled=false;btn.textContent=t.submit;});
 });
 render();
