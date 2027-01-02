@@ -44,9 +44,9 @@ function togglePw(id,btn){const e=document.getElementById(id);if(!e)return;const
 function pwField(id,ph,ac,enter){return `<div class="pw"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}"${enter?` onkeydown="if(event.key==='Enter')${enter}()"`:""}><button type="button" class="eye" aria-label="Show password" title="Show password" onclick="togglePw('${id}',this)">👁️</button></div>`}
 const app=document.getElementById("app"),nav=document.getElementById("nav");
 let tab="home",selPost=null,selTopic=null,quiz=null,adminView=false,authMode="register",authPhone="";
-const ADMIN_USER="admin",ADMIN_HASH="f36c25310e14a6648c5c035280b5aaffab9c39c10e6e9e9b3a42d1fda7db00b9";
+const ADMIN_USER="admin",ADMIN_HASH="2b99170aa27f5596a61389a6beb4de1fb55461e29ab8a21d534f8fc7a5ddef2d";
 const isAdmin=()=>sessionStorage.getItem("me_admin")==="1";
-function toggleLang(){lang=lang==="en"?"ml":"en";localStorage.setItem("me_lang",lang);
+function toggleLang(){lang=lang==="en"?"ml":"en";localStorage.setItem("me_lang",lang);document.getElementById("langBtn").textContent=lang==="en"?"മലയാളം":"English";render()}
 async function sha256(x){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}
 async function doAdminLogin(){
  const u=document.getElementById("au").value.trim(),pw=document.getElementById("ap").value;
@@ -77,7 +77,6 @@ function adminPanel(){
  <p class="small">Saved on this device/browser only (static site — it will not appear on students' phones).</p></div>
  <div class="card"><button class="btn" onclick="adminLogout()">${t("logout")}</button></div>`;
 }
-document.getElementById("langBtn").textContent=lang==="en"?"മലയാളം":"English";render()}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function registered(){return localStorage.getItem("me_reg")}
 function phoneDigits(x){return String(x||"").replace(/\D/g,"")}
