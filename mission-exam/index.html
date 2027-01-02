@@ -40,7 +40,7 @@ ml:{free:"100% സൗജന്യം",home:"ഹോം",notes:"നോട്ട്
 const t=k=>T[lang][k]||k;
 const app=document.getElementById("app"),nav=document.getElementById("nav");
 let tab="home",selPost=null,selTopic=null,quiz=null,adminView=false,authMode="register",authPhone="";
-const ADMIN_USER="admin",ADMIN_HASH="f36c25310e14a6648c5c035280b5aaffab9c39c10e6e9e9b3a42d1fda7db00b9";
+const ADMIN_USER="admin",ADMIN_HASH="2b99170aa27f5596a61389a6beb4de1fb55461e29ab8a21d534f8fc7a5ddef2d";
 const isAdmin=()=>sessionStorage.getItem("me_admin")==="1";
 function toggleLang(){lang=lang==="en"?"ml":"en";localStorage.setItem("me_lang",lang);
 async function sha256(x){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}
